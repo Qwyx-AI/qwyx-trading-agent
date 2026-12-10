@@ -1,0 +1,39 @@
+{
+  "name": "qwyx-trading-agent",
+  "description": "The Qwyx Trading Agent for Grok",
+  "owner": {
+    "name": "Qwyx"
+  },
+  "plugins": [
+    {
+      "name": "qwyx-trading-agent",
+      "description": "An AI agent that researches, backtests and trades swing strategies on Qwyx, on a schedule.",
+      "category": "finance",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/Qwyx-AI/qwyx-trading-agent.git",
+        "ref": "v0.1.0"
+      },
+      "homepage": "https://github.com/Qwyx-AI/qwyx-trading-agent",
+      "keywords": [
+        "trading-agent",
+        "ai-trading",
+        "swing-trading",
+        "backtesting",
+                "mcp",
+        "agent-skills",
+        "claude-code",
+        "codex",
+        "grok"
+      ],
+      "version": "0.1.0",
+      "author": {
+        "name": "Qwyx"
+      },
+      "tags": [
+        "trading",
+                "agents"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "qwyx-trading-agent",
+  "description": "An AI agent that researches, backtests and trades swing strategies on Qwyx, on a schedule.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Qwyx",
+    "url": "https://qwyx.ai"
+  },
+  "homepage": "https://github.com/Qwyx-AI/qwyx-trading-agent",
+  "repository": "https://github.com/Qwyx-AI/qwyx-trading-agent",
+  "license": "MIT",
+  "keywords": [
+    "trading-agent",
+    "ai-trading",
+    "swing-trading",
+    "backtesting",
+        "mcp",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "grok"
+  ]
+}

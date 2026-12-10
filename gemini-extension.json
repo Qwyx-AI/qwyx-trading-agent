@@ -1,0 +1,6 @@
+{
+  "name": "qwyx-trading-agent",
+  "version": "0.1.0",
+  "description": "An AI agent that researches, backtests and trades swing strategies on Qwyx, on a schedule.",
+  "contextFileName": "GEMINI.md"
+}
