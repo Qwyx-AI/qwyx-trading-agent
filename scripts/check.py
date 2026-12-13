@@ -45,6 +45,18 @@ USES: tuple[str, ...] = (
     "get_risk_profile", "update_risk_profile",
 ) + REQUIRED_TOOLS + ("save_agent_settings",)
 
+# The tools a scheduled session checks for at its start (the trading-agent
+# skill's tools:session block): every tool it uses except the setup's own.
+SESSION_TOOLS: tuple[str, ...] = tuple(t for t in USES if t != "save_agent_settings")
+
+# The released Qwyx tools the skill names, with their parameters (Qwyx's
+# export_skill_tools script writes it).
+QWYX_TOOLS_FILE = "qwyx-tools.txt"
+# Backticked names in the docs that are fields Qwyx returns, not tools or
+# parameters. Each was checked in the Qwyx source.
+QWYX_RESULT_FIELDS: frozenset[str] = frozenset({"plan", "upgrade_url", "settings", "account_mismatch"})
+_BACKTICK = re.compile(r"`([a-z][a-z0-9_]*)`")
+
 FORBIDDEN: list[tuple[str, str]] = [
     ("ticket number", r"QWY-\d+"),
     ("routine id", r"\btrig_[A-Za-z0-9]+"),
@@ -100,7 +112,7 @@ _EMOJI = re.compile(
 )
 _LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 _QWYX_SITE = re.compile(r"https?://(?:www\.)?qwyx\.ai(?:/[^\s)\"'<>`]*)?")
-_BLOCK = re.compile(r"<!-- tools:(never-call|uses) -->(.*?)<!-- /tools:\1 -->", re.S)
+_BLOCK = re.compile(r"<!-- tools:(never-call|uses|session) -->(.*?)<!-- /tools:\1 -->", re.S)
 _BLOCK_ITEM = re.compile(r"^\s*-\s*`([a-z_]+)`", re.M)
 
 
@@ -182,7 +194,7 @@ def check_tool_blocks(root: Path) -> list[str]:
     errors = []
     if set(NEVER_CALL) & set(USES):
         errors.append(f"scripts/check.py: tools both used and never called: {sorted(set(NEVER_CALL) & set(USES))}")
-    want = {"never-call": set(NEVER_CALL), "uses": set(USES)}
+    want = {"never-call": set(NEVER_CALL), "uses": set(USES), "session": set(SESSION_TOOLS)}
     for path in text_files(root):
         if path.suffix != ".md":
             continue
@@ -192,6 +204,46 @@ def check_tool_blocks(root: Path) -> list[str]:
             if got != want[kind]:
                 missing, extra = sorted(want[kind] - got), sorted(got - want[kind])
                 errors.append(f"{_rel(root, path)}: tools:{kind} block differs: missing {missing}, extra {extra}")
+    return errors
+
+
+def load_qwyx_tools(path: Path) -> dict[str, set[str]]:
+    """qwyx-tools.txt as {tool: {parameter, ...}}."""
+    tools: dict[str, set[str]] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#") or ":" not in line:
+            continue
+        name, params = line.split(":", 1)
+        tools[name.strip()] = {p.strip() for p in params.split(",") if p.strip()}
+    return tools
+
+
+def _named_files(root: Path) -> list[Path]:
+    """The files whose backticked names must be Qwyx tools or parameters."""
+    files = [root / "README.md", root / "AGENTS.md", *sorted((root / "docs").glob("**/*.md")),
+             *sorted((root / "skills").glob("*/SKILL.md"))]
+    return [f for f in files if f.exists()]
+
+
+def check_qwyx_tools(root: Path) -> list[str]:
+    """Every tool and backticked parameter the docs name exists in the released Qwyx."""
+    if not (root / "skills").is_dir():
+        return []
+    path = root / QWYX_TOOLS_FILE
+    if not path.exists():
+        return [f"{QWYX_TOOLS_FILE}: missing (a maintainer regenerates it with Qwyx's export_skill_tools script)"]
+    tools = load_qwyx_tools(path)
+    params = set().union(*tools.values()) if tools else set()
+    errors = [f"scripts/check.py: tool {t!r} is not in {QWYX_TOOLS_FILE}"
+              for t in (*USES, *NEVER_CALL) if t not in tools]
+    for file in _named_files(root):
+        text = file.read_text(encoding="utf-8")
+        for m in _BACKTICK.finditer(text):
+            name = m.group(1)
+            if name in tools or name in params or name in QWYX_RESULT_FIELDS:
+                continue
+            line = text.count("\n", 0, m.start()) + 1
+            errors.append(f"{_rel(root, file)}:{line}: `{name}` is not a tool or parameter in {QWYX_TOOLS_FILE}")
     return errors
 
 
@@ -350,7 +402,7 @@ def _banned(root: Path, path: Path, text: str) -> list[str]:
 
 CHECKS = (
     check_private, check_emoji, check_links, check_waitlist, check_tool_blocks,
-    check_skills, check_manifests, check_contract, check_trader_words,
+    check_skills, check_manifests, check_contract, check_trader_words, check_qwyx_tools,
 )
 
 
