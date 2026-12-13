@@ -235,5 +235,5 @@ def test_check_qwyx_tools_flags_unknown_tool_and_parameter(tmp_path, monkeypatch
 def test_check_qwyx_tools_needs_the_file(tmp_path):
     write(tmp_path, "skills/x/SKILL.md", "")
     assert check.check_qwyx_tools(tmp_path) == [
-        "qwyx-tools.txt: missing (a maintainer regenerates it with Qwyx's export_skill_tools script)"]
+        "qwyx-tools.txt: missing (a Qwyx maintainer regenerates it from the Qwyx release)"]
 

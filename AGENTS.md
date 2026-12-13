@@ -26,7 +26,7 @@ The Qwyx MCP server is `https://api.qwyx.ai/mcp/`. Each AI tool has a setup page
 
 These rules hold for every agent and contributor:
 
-- **Only released Qwyx names.** Every tool and parameter name in a skill or doc must exist in the released Qwyx, as listed in [qwyx-tools.txt](qwyx-tools.txt). Check that file, not Qwyx's unreleased code. Write tool and parameter names in backticks, so the check script can find them.
+- **Only released Qwyx names.** Every tool and parameter name in a skill or doc must exist in the released Qwyx, as listed in [qwyx-tools.txt](qwyx-tools.txt). Check that file. Write tool and parameter names in backticks, so the check script can find them.
 - **New tools wait for Qwyx.** A change that needs a new Qwyx tool or parameter waits until Qwyx has released it and qwyx-tools.txt lists it.
 - **No real account data.** No names, account numbers, ids, holdings or dollar results from anyone's account. Examples use made-up numbers and say so.
 - **The trader's account, paper or real money.** Never write that the agent is paper only or limited to paper. The trader chooses the account, and the forward test runs on it.
@@ -35,7 +35,7 @@ These rules hold for every agent and contributor:
 
 ### qwyx-tools.txt
 
-[qwyx-tools.txt](qwyx-tools.txt) lists the Qwyx tools this repo names (the tool lists in [docs/tools.md](docs/tools.md) and the skills), each with its required parameters and the parameters the skills name. It is not the whole Qwyx tool list. Its header names the Qwyx release. A maintainer regenerates it after a Qwyx release, or when a skill starts to name a new tool or parameter, with Qwyx's export_skill_tools script run from the released Qwyx. That script fails when the skill names a tool the release does not have. Never edit the file by hand. Commit the new file with the skill changes that use it.
+[qwyx-tools.txt](qwyx-tools.txt) lists the Qwyx tools this repo names (the tool lists in [docs/tools.md](docs/tools.md) and the skills), each with its required parameters and the parameters the skills name. It is not the whole Qwyx tool list. Its header names the Qwyx release. A Qwyx maintainer regenerates it from the released Qwyx after a Qwyx release, or when a skill starts to name a new tool or parameter. Never edit the file by hand. Commit the new file with the skill changes that use it.
 
 ### Checks
 

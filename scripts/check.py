@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 PACKAGE = "qwyx-trading-agent"
 REPO_URL = "https://github.com/Qwyx-AI/qwyx-trading-agent"
 MCP_URL = "https://api.qwyx.ai/mcp/"
@@ -49,11 +49,11 @@ USES: tuple[str, ...] = (
 # skill's tools:session block): every tool it uses except the setup's own.
 SESSION_TOOLS: tuple[str, ...] = tuple(t for t in USES if t != "save_agent_settings")
 
-# The released Qwyx tools the skill names, with their parameters (Qwyx's
-# export_skill_tools script writes it).
+# The released Qwyx tools the skill names, with their parameters (a Qwyx
+# maintainer regenerates it from the Qwyx release).
 QWYX_TOOLS_FILE = "qwyx-tools.txt"
 # Backticked names in the docs that are fields Qwyx returns, not tools or
-# parameters. Each was checked in the Qwyx source.
+# parameters.
 QWYX_RESULT_FIELDS: frozenset[str] = frozenset({"plan", "upgrade_url", "settings", "account_mismatch"})
 _BACKTICK = re.compile(r"`([a-z][a-z0-9_]*)`")
 
@@ -231,7 +231,7 @@ def check_qwyx_tools(root: Path) -> list[str]:
         return []
     path = root / QWYX_TOOLS_FILE
     if not path.exists():
-        return [f"{QWYX_TOOLS_FILE}: missing (a maintainer regenerates it with Qwyx's export_skill_tools script)"]
+        return [f"{QWYX_TOOLS_FILE}: missing (a Qwyx maintainer regenerates it from the Qwyx release)"]
     tools = load_qwyx_tools(path)
     params = set().union(*tools.values()) if tools else set()
     errors = [f"scripts/check.py: tool {t!r} is not in {QWYX_TOOLS_FILE}"
