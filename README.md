@@ -105,7 +105,7 @@ The agent itself is free and open source (MIT) and runs on your Qwyx account (pa
 |---|---|---|
 | Backtests | Many per session | Many per session |
 | Concurrent runs | 1 (best strategy) | Up to your configured limit |
-| News-driven tests | No | Yes |
+| News tests (backtests of screens with and without a news filter) | No | Yes |
 
 Your AI client may also charge for usage or scheduled runs.
 

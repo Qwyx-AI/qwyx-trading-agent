@@ -40,7 +40,7 @@ USES: tuple[str, ...] = (
     "set_experiment_status", "search_research_notes", "get_positions", "list_orders", "list_runs",
     "list_strategies", "get_performance", "run_backtest", "run_screen_backtest", "get_screen_backtest_result",
     "create_strategy", "refine_strategy", "get_refine_result", "confirm_refine", "create_stack",
-    "update_stack", "list_stacks", "create_run", "update_run_status", "get_market_news",
+    "update_stack", "list_stacks", "create_run", "update_run_status",
     "run_backtest_sweep", "get_backtest_sweep_result", "get_screen_picks", "get_market_clock", "close_position",
 ) + REQUIRED_TOOLS + ("save_agent_settings",)
 
@@ -74,6 +74,10 @@ def forbidden_patterns(path: Path = PRIVATE_PATTERNS) -> list[tuple[str, str]]:
 
 
 BANNED_TRADER_WORDS: tuple[str, ...] = ("desk", "receipt", "for me")
+
+# The news-check forward runs are retired: news is tested as a screen criterion.
+RETIRED_NEWS_RUNS: tuple[str, ...] = ("News Catalyst", "Catalyst Control", "Catalyst Hold10", "news-check",
+                                      "news check", "get_market_news")
 
 MANIFESTS: tuple[str, ...] = (
     ".claude-plugin/plugin.json",
@@ -308,6 +312,13 @@ def check_contract(root: Path) -> list[str]:
                        "`send_feedback_report`"):
             if needed not in agent:
                 errors.append(f"skills/trading-agent/SKILL.md: missing {needed}")
+    for path in [root / "README.md", root / "AGENTS.md", *sorted((root / "docs").glob("**/*.md")),
+                 *sorted((root / "skills").glob("*/SKILL.md"))]:
+        if path.exists():
+            text = path.read_text(encoding="utf-8")
+            for retired in RETIRED_NEWS_RUNS:
+                if retired.lower() in text.lower():
+                    errors.append(f"{_rel(root, path)}: names the retired news-check runs ({retired!r})")
     return errors
 
 
