@@ -6,6 +6,8 @@ An idea can look good on past prices by luck. The agent runs three tests in orde
 
 The agent backtests buying and holding SPY on the TUNE window (by default **2017 to 2024**) and on the HOLDOUT window, on the same backtest engine it uses for every idea. It measures this on your account, and again when Qwyx's engine changes, so each gate compares like with like.
 
+Every backtest charges the costs your trades pay: no commission (Alpaca charges none on stock trades) and 5 basis points of slippage a side, an assumption for an opening fill in liquid stocks that you can change with a direction. Results from before Qwyx had these cost settings charged 0.1% commission a side, so the agent reruns a test before it judges it. A stop-loss fills during the day at its stop price in a backtest (or at the open when a stock gaps below it), and a live run places a broker stop order at the same price after each buy.
+
 Some ideas never count for a gate: a basket of stocks picked by name (hindsight picks them), leveraged or inverse ETFs (they pass by market timing, not by a swing edge), and buying a fixed list and selling on a timer (that only churns a buy-and-hold position).
 
 ## 1. TUNE: find the best version
@@ -48,11 +50,11 @@ A news version passes when, over that window, its Sharpe ratio is at least 0.20 
 
 ## Loss limits
 
-- **Per run:** the agent retires any Lab run that is down 10% of its budget.
+- **Per run:** each Lab run is created with a 10% loss limit that Qwyx holds on its server: at -10% of its budget, Qwyx sells the run's own shares and stops it. The agent checks it too, and retires any Lab run that is down 10% of its budget.
 - **Per candidate:** after 20 closed trades, a run down more than 2.5% of its budget is retired.
 - **All runs together:** when all Lab runs, live and stopped, are down 10% of (dollars per run x most runs at once), the agent starts no new run until you write a new direction. It keeps researching.
 
-When it retires a run, it stops the run and sells that run's own shares (see [tools.md](tools.md)), so nothing is left without an exit. Qwyx's order tools work only on a paper account, so on a real-money account Qwyx refuses that sale: the agent then lists each symbol and the exact share count in its handoff, for you to sell in the Qwyx app.
+When it retires a run, it closes the run with `close_run`: Qwyx stops the run, cancels its own orders and stop orders, and sells exactly that run's own shares (see [tools.md](tools.md)), so nothing is left without an exit and no other holding is touched. Qwyx's order tools work only on a paper account, so on a real-money account Qwyx refuses that sale: the agent then stops the run and lists each symbol and the exact share count in its handoff, for you to sell in the Qwyx app.
 
 ## Why the score is the runs' own dollars
 

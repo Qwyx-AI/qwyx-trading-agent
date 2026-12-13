@@ -74,7 +74,7 @@ The agent deploys and refreshes runs in the first session of a trading day, befo
 
 ## 7. Tools that change money are off
 
-The agent never calls the tools listed under "Turn these off" in docs/tools.md. They place or cancel orders, close all positions at once, share a strategy in public, delete work, or set up recurring buys.
+The agent never calls the tools listed under "Turn these off" in docs/tools.md. They place or cancel orders, sell shares that the trader or another run may also hold, close all positions at once, share a strategy in public, delete work, or set up recurring buys.
 
 At setup (the bootstrap skill):
 

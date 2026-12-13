@@ -32,7 +32,7 @@ NEVER_CALL: tuple[str, ...] = (
     "place_order", "run_stack", "create_allocation", "close_all_positions",
     "cancel_orders", "cancel_all_orders", "replace_order", "create_strategy_share", "delete_stack",
     "delete_screener_template", "create_dca_schedule", "pause_dca_schedule", "resume_dca_schedule",
-    "cancel_dca_schedule", "ask_qwyx",
+    "cancel_dca_schedule", "ask_qwyx", "close_position",
 )
 
 USES: tuple[str, ...] = (
@@ -41,7 +41,8 @@ USES: tuple[str, ...] = (
     "list_strategies", "get_performance", "run_backtest", "run_screen_backtest", "get_screen_backtest_result",
     "create_strategy", "refine_strategy", "get_refine_result", "confirm_refine", "create_stack",
     "update_stack", "list_stacks", "create_run", "update_run_status",
-    "run_backtest_sweep", "get_backtest_sweep_result", "get_screen_picks", "get_market_clock", "close_position",
+    "run_backtest_sweep", "get_backtest_sweep_result", "get_screen_picks", "get_market_clock", "close_run",
+    "get_risk_profile", "update_risk_profile",
 ) + REQUIRED_TOOLS + ("save_agent_settings",)
 
 FORBIDDEN: list[tuple[str, str]] = [

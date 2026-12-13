@@ -25,7 +25,8 @@ A prompt alone cannot stop an agent from overfitting, repeating failed tests, or
 
 - **Point-in-time screening and backtesting:** Stock screens re-run on every historical date using only the data available on that date, so a backtest cannot pick stocks with knowledge of the future.
 - **Persistent research journal:** Qwyx stores every hypothesis, parameter set, and dollar result across sessions. The agent builds on prior experiments instead of re-running dead ends, and you can audit the exact numbers behind any result.
-- **Server-enforced pre-trade risk gate:** Drawdown caps, daily loss limits, and position sizing are checked by Qwyx before any buy order is placed. Orders that violate your limits are blocked on the server, not left to prompt obedience.
+- **Server-enforced pre-trade risk gate:** Drawdown caps, daily loss limits, and position sizing are checked by Qwyx before any buy order is placed, and each run carries its own loss limit. Orders that violate your limits are blocked on the server, not left to prompt obedience.
+- **Backtests that cost what trades cost:** The agent backtests with no commission and 5 basis points of slippage a side, and stop-losses fill during the day at the stop price, as the broker stop order on each live position does.
 - **Paper-to-live workflow with approval:** Test the entire loop on a paper account first. When you connect a real-money account, Qwyx holds every new strategy run for your explicit approval in the app before it can trade.
 - **Shared workspace with Agent Q:** Everything your external agent builds (strategies, stacks, runs, and research notes) lives inside your Qwyx account alongside Agent Q, Qwyx's built-in investing agent.
 
@@ -72,7 +73,7 @@ flowchart LR
 - **2. HOLDOUT (2025 to last month):** Gives the single best tuned version one shot on out-of-sample data, to check that the edge kept working. If it fails, the whole grid is closed rather than re-tuned against the holdout window.
 - **3. FORWARD TEST (live prices):** Deploys passing strategies to your connected Qwyx account. After 20 closed trades, win rate must be no more than 15 percentage points below the backtest's, average profit per trade must reach at least half the backtest's, and the run must have made money.
 
-Loss limits sit on top: a run down 10% of its budget is retired and its own shares are sold (on a real-money account, where Qwyx refuses the agent's sales, it tells you each symbol and share count to sell), and when all Lab runs together are down past a limit, the agent starts no new run until you say so. The agent's score is the dollars its own runs made; SPY is shown for information only. If nothing passes, nothing runs: the agent never deploys a strategy just to look busy.
+Loss limits sit on top: each run carries a 10% loss limit on the Qwyx server, and a run down 10% of its budget is retired and only its own shares are sold (on a real-money account, where Qwyx refuses the agent's sales, it tells you each symbol and share count to sell), and when all Lab runs together are down past a limit, the agent starts no new run until you say so. The agent's score is the dollars its own runs made; SPY is shown for information only. If nothing passes, nothing runs: the agent never deploys a strategy just to look busy.
 
 See [docs/method.md](docs/method.md) for the full promotion and retirement rules plus a worked example.
 
