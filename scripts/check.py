@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 PACKAGE = "qwyx-trading-agent"
 REPO_URL = "https://github.com/Qwyx-AI/qwyx-trading-agent"
 MCP_URL = "https://api.qwyx.ai/mcp/"
@@ -32,7 +32,7 @@ NEVER_CALL: tuple[str, ...] = (
     "place_order", "run_stack", "create_allocation", "close_all_positions",
     "cancel_orders", "cancel_all_orders", "replace_order", "create_strategy_share", "delete_stack",
     "delete_screener_template", "create_dca_schedule", "pause_dca_schedule", "resume_dca_schedule",
-    "cancel_dca_schedule", "ask_qwyx",
+    "cancel_dca_schedule", "ask_qwyx", "close_position",
 )
 
 USES: tuple[str, ...] = (
@@ -41,8 +41,13 @@ USES: tuple[str, ...] = (
     "list_strategies", "get_performance", "run_backtest", "run_screen_backtest", "get_screen_backtest_result",
     "create_strategy", "refine_strategy", "get_refine_result", "confirm_refine", "create_stack",
     "update_stack", "list_stacks", "create_run", "update_run_status",
-    "run_backtest_sweep", "get_backtest_sweep_result", "get_screen_picks", "get_market_clock", "close_position",
+    "run_backtest_sweep", "get_backtest_sweep_result", "get_screen_picks", "get_market_clock", "close_run",
+    "get_risk_profile", "update_risk_profile",
 ) + REQUIRED_TOOLS + ("save_agent_settings",)
+
+# The tools a scheduled session checks for at its start (the trading-agent
+# skill's tools:session block): every tool it uses except the setup's own.
+SESSION_TOOLS: tuple[str, ...] = tuple(t for t in USES if t != "save_agent_settings")
 
 FORBIDDEN: list[tuple[str, str]] = [
     ("ticket number", r"QWY-\d+"),
@@ -99,7 +104,7 @@ _EMOJI = re.compile(
 )
 _LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 _QWYX_SITE = re.compile(r"https?://(?:www\.)?qwyx\.ai(?:/[^\s)\"'<>`]*)?")
-_BLOCK = re.compile(r"<!-- tools:(never-call|uses) -->(.*?)<!-- /tools:\1 -->", re.S)
+_BLOCK = re.compile(r"<!-- tools:(never-call|uses|session) -->(.*?)<!-- /tools:\1 -->", re.S)
 _BLOCK_ITEM = re.compile(r"^\s*-\s*`([a-z_]+)`", re.M)
 
 
@@ -181,7 +186,7 @@ def check_tool_blocks(root: Path) -> list[str]:
     errors = []
     if set(NEVER_CALL) & set(USES):
         errors.append(f"scripts/check.py: tools both used and never called: {sorted(set(NEVER_CALL) & set(USES))}")
-    want = {"never-call": set(NEVER_CALL), "uses": set(USES)}
+    want = {"never-call": set(NEVER_CALL), "uses": set(USES), "session": set(SESSION_TOOLS)}
     for path in text_files(root):
         if path.suffix != ".md":
             continue
