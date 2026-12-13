@@ -119,10 +119,9 @@ When `get_plan` says "free":
 
 ## News tests
 
-Only when `news_track` is true. Swing trades should use news, not just chart signals. Both tests below are backtests and follow the rules above unless a line here says otherwise. They deploy nothing of their own: a config that passes goes live like any other HOLDOUT pass, and counts toward `max_runs`.
+Only when `news_track` is true. Swing trades should use news, not just chart signals. The tests below are backtests only and follow the rules above unless a line here says otherwise. They deploy nothing of their own: a config that passes goes live like any other HOLDOUT pass, and counts toward `max_runs`.
 
-1. Catalyst drift (one batch). Buy stocks the day after news moved them up on heavy volume. The price and volume reaction is the market's own reading of the news, recorded as it happened, so it can be backtested. Screen (pass as screen): min_price 10, min_avg_volume 1000000, min_rel_volume 2, changes [{days: 1, min_pct: 4}], exclude_non_common true; rank_by "rel_volume"; rebalance "daily"; on_drop "hold_until_exit". Strategy grid on the equal_weight template: position_pct 3, rebuy_after_exit true (a dropped symbol gets no new buys, so it re-enters only when picked again), stop_loss_pct 0, 6 or 10, max_hold_days 5, 10 or 20 (9 combinations, one sweep). It is judged by the stage gates like any batch. Check position_pct against `run_usd` before you deploy it: 3% of $10,000 is $300 a position, which buys few shares and closes few trades. A deployed daily-rebalance screen is refreshed in the first session of every trading day.
-2. News as a screen criterion. Test whether a news filter improves a screen that already works:
+1. News as a screen criterion. Test whether a news filter improves a screen that already works:
    - The screen: the screen of a leader that passed HOLDOUT. While none has, the screen of the batch with the best TUNE sharpe_ratio that is not closed (its leader did not fail HOLDOUT). Write which one in the hypothesis note.
    - The window: Qwyx's news history starts in 2021-05, so news criteria mean nothing before it. NEWS-TUNE runs from the later of 2021-06-01 and `tune_start` to `tune_end`, with the first and last trading days from `get_market_calendar`, the same dates every time. Skip this test when NEWS-TUNE is shorter than one year. Backtest "Lab: Benchmark Hold" on NEWS-TUNE once too, and add its numbers to the Benchmark note.
    - The batch: the 6 combinations of that screen's batch with the highest TUNE sharpe_ratio, each backtested on NEWS-TUNE twice: once with the screen as it is, and once with news criteria added to the screen (news_days, sentiment_min, no_bearish_days, news_count_min). Use the same news criteria for all 6, and write them in the hypothesis note before the test (12 backtests).
@@ -130,7 +129,7 @@ Only when `news_track` is true. Swing trades should use news, not just chart sig
    - Then: `create_strategy` for the leader as for any batch leader, with the news criteria in its screen. It gets one HOLDOUT test by the HOLDOUT gate, and on a pass it goes live like any other leader, with live picks from `get_screen_picks` with the same screen, news criteria included. If the HOLDOUT test fails, news on this screen is closed.
    - Put every pair's numbers (with and without news: sharpe_ratio, net_profit_usd, max_drawdown, total_trades, avg_invested_usd) in the finding note.
    - If Qwyx refuses a call for missing news history, report it once with `send_feedback_report` and move on.
-3. Test each new TUNE leader with and without the SPY trend filter on its template, when the template has one.
+2. Test each new TUNE leader with and without the SPY trend filter on its template, when the template has one.
 
 ## Trading
 

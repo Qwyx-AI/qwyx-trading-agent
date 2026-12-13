@@ -56,7 +56,7 @@ On both plans:
   - `holdout_start` 2025-01-02 and `holdout_end`: the last trading day of the month before today. Find it with `get_market_calendar` for that month. "It checks the best idea once on 2025 to <holdout_end>, data it never tuned on."
 - `period`: Qwyx sets it. It starts at 1 and goes up by one each time the windows change.
 - Session limits. Show them, do not ask: `max_backtests_per_session` 30, `max_holdouts_per_session` 2, `max_new_runs_per_session` 2 on Pro and 1 on Free.
-- `wake_times_et`: "When should your agent wake each day? [8:00 AM, 12:00 PM and 2:00 PM Eastern]" Save them as ["08:00", "12:00", "14:00"]. With the news tests on, the first wake must be 9:00 AM ET or earlier.
+- `wake_times_et`: "When should your agent wake each day? [8:00 AM, 12:00 PM and 2:00 PM Eastern]" Save them as ["08:00", "12:00", "14:00"]. The first wake must be 9:00 AM ET or earlier.
 
 Qwyx checks `run_usd` (and `winner_run_usd` on Pro) against the account and refuses a larger amount.
 

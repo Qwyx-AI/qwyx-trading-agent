@@ -64,9 +64,9 @@ Compare the settings with `get_plan`.
 
 A plan change never stops a running Lab run. The next session uses the mode of the plan that `get_plan` returns then.
 
-## 6. The news tests wake early enough
+## 6. The first wake is before the open
 
-Only when `news_track` is true. A deployed daily-rebalance screen from the news tests is refreshed before daily runs trade at 9:25 AM ET, so the first session of the day must start before that.
+The agent deploys and refreshes runs in the first session of a trading day, before daily runs trade at 9:25 AM ET, so the first session of the day must start before that.
 
 - Fails when the earliest time in `wake_times_et` is later than 09:00 ET.
 - If your tool schedules in UTC, check the schedule too: its first wake must be at or before 13:00 UTC. That is 8:00 AM ET in winter and 9:00 AM ET in summer, so it passes all year.
