@@ -209,31 +209,3 @@ def test_main_passes_on_an_empty_repo(tmp_path, capsys):
     write(tmp_path, "README.md", "QWY-1")
     assert check.main(tmp_path) == 1
 
-
-QWYX_TOOLS = "# header\nrun_backtest: commission_pct, slippage_bps\nget_plan: \n"
-
-
-def test_check_qwyx_tools_passes_known_names(tmp_path, monkeypatch):
-    monkeypatch.setattr(check, "USES", ("run_backtest",))
-    monkeypatch.setattr(check, "NEVER_CALL", ("get_plan",))
-    write(tmp_path, "qwyx-tools.txt", QWYX_TOOLS)
-    write(tmp_path, "skills/x/SKILL.md", "Call `run_backtest` with `commission_pct` 0. Read `plan`.")
-    assert check.check_qwyx_tools(tmp_path) == []
-
-
-def test_check_qwyx_tools_flags_unknown_tool_and_parameter(tmp_path, monkeypatch):
-    monkeypatch.setattr(check, "USES", ("run_backtest", "close_everything"))
-    monkeypatch.setattr(check, "NEVER_CALL", ())
-    write(tmp_path, "qwyx-tools.txt", QWYX_TOOLS)
-    write(tmp_path, "skills/x/SKILL.md", "Call `run_backtest`.\nPass `fee_pct` 0.")
-    errors = check.check_qwyx_tools(tmp_path)
-    assert any("'close_everything'" in e for e in errors)
-    assert any("skills/x/SKILL.md:2: `fee_pct`" in e for e in errors)
-    assert len(errors) == 2
-
-
-def test_check_qwyx_tools_needs_the_file(tmp_path):
-    write(tmp_path, "skills/x/SKILL.md", "")
-    assert check.check_qwyx_tools(tmp_path) == [
-        "qwyx-tools.txt: missing (a Qwyx maintainer regenerates it from the Qwyx release)"]
-

@@ -11,4 +11,4 @@ Requires the Qwyx release of 2026-12-13 or later.
 - The agent can test a higher volatility limit in a backtest. It changes your risk limits only when your direction allows it, and then only the volatility limit, up to 1.5.
 - The agent reads the research journal in its short form, and reads how much of each run's budget is invested.
 - Each session first checks that your Qwyx connection has every tool it needs, and stops if one is missing.
-- For contributors: qwyx-tools.txt lists the released Qwyx tools the skill names, with their parameters. The checks fail when a doc names a tool or parameter that is not in that file, and GitHub Actions runs the checks on every pull request.
+- For contributors: GitHub Actions runs the repo checks on every pull request.

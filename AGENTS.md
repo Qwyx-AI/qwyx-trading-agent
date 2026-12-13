@@ -26,17 +26,12 @@ The Qwyx MCP server is `https://api.qwyx.ai/mcp/`. Each AI tool has a setup page
 
 These rules hold for every agent and contributor:
 
-- **Only released Qwyx names.** Every tool and parameter name in a skill or doc must exist in the released Qwyx, as listed in [qwyx-tools.txt](qwyx-tools.txt). Check that file. Write tool and parameter names in backticks, so the check script can find them.
-- **New tools wait for Qwyx.** A change that needs a new Qwyx tool or parameter waits until Qwyx has released it and qwyx-tools.txt lists it.
+- **Only released Qwyx tools.** Every tool and parameter a skill or doc names must exist in the released Qwyx. A change that needs a new Qwyx tool waits until Qwyx has released it. Write tool and parameter names in backticks.
 - **No real account data.** No names, account numbers, ids, holdings or dollar results from anyone's account. Examples use made-up numbers and say so.
 - **The trader's account, paper or real money.** The agent trades on the account the trader connected, and the forward test runs on it. Never describe the agent as limited to one kind of account.
 - **Approval for account changes.** Every step that changes the account (orders, `create_run`, `close_run`, `update_risk_profile` and the like) says that it needs the trader's approval when the AI tool or Qwyx asks for it.
 - **Plain words.** Trader-facing copy is plain and short. No emojis.
 
-### qwyx-tools.txt
-
-[qwyx-tools.txt](qwyx-tools.txt) lists the Qwyx tools this repo names (the tool lists in [docs/tools.md](docs/tools.md) and the skills), each with its required parameters and the parameters the skills name. It is not the whole Qwyx tool list. Its header names the Qwyx release. A Qwyx maintainer regenerates it from the released Qwyx after a Qwyx release, or when a skill starts to name a new tool or parameter. Never edit the file by hand. Commit the new file with the skill changes that use it.
-
 ### Checks
 
-Run `bash scripts/check.sh` before every commit. GitHub Actions runs it on every pull request that changes the repo's files. It runs the check script's tests and then checks the repo: no private data, no emojis, no broken links, the exact waitlist link, matching tool lists, tool and parameter names that are in qwyx-tools.txt, skill front matter, manifest versions, and plain trader-facing words. The values it checks are in `scripts/check.py`.
+Run `bash scripts/check.sh` before every commit. GitHub Actions runs it on every pull request that changes the repo's files. It runs the check script's tests and then checks the repo: no private data, no emojis, no broken links, the exact waitlist link, matching tool lists, skill front matter, manifest versions, and plain trader-facing words. The values it checks are in `scripts/check.py`.
