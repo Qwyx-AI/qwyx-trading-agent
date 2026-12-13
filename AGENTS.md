@@ -29,7 +29,7 @@ These rules hold for every agent and contributor:
 - **Only released Qwyx names.** Every tool and parameter name in a skill or doc must exist in the released Qwyx, as listed in [qwyx-tools.txt](qwyx-tools.txt). Check that file. Write tool and parameter names in backticks, so the check script can find them.
 - **New tools wait for Qwyx.** A change that needs a new Qwyx tool or parameter waits until Qwyx has released it and qwyx-tools.txt lists it.
 - **No real account data.** No names, account numbers, ids, holdings or dollar results from anyone's account. Examples use made-up numbers and say so.
-- **The trader's account, paper or real money.** Never write that the agent is paper only or limited to paper. The trader chooses the account, and the forward test runs on it.
+- **The trader's account, paper or real money.** The agent trades on the account the trader connected, and the forward test runs on it. Never describe the agent as limited to one kind of account.
 - **Approval for account changes.** Every step that changes the account (orders, `create_run`, `close_run`, `update_risk_profile` and the like) says that it needs the trader's approval when the AI tool or Qwyx asks for it.
 - **Plain words.** Trader-facing copy is plain and short. No emojis.
 
