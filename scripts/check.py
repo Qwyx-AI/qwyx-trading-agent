@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 PACKAGE = "qwyx-trading-agent"
 REPO_URL = "https://github.com/Qwyx-AI/qwyx-trading-agent"
 MCP_URL = "https://api.qwyx.ai/mcp/"
@@ -29,7 +29,7 @@ REQUIRED_TOOLS: tuple[str, ...] = (
 )
 
 NEVER_CALL: tuple[str, ...] = (
-    "place_order", "run_stack", "create_allocation", "close_position", "close_all_positions",
+    "place_order", "run_stack", "create_allocation", "close_all_positions",
     "cancel_orders", "cancel_all_orders", "replace_order", "create_strategy_share", "delete_stack",
     "delete_screener_template", "create_dca_schedule", "pause_dca_schedule", "resume_dca_schedule",
     "cancel_dca_schedule", "ask_qwyx",
@@ -41,6 +41,7 @@ USES: tuple[str, ...] = (
     "list_strategies", "get_performance", "run_backtest", "run_screen_backtest", "get_screen_backtest_result",
     "create_strategy", "refine_strategy", "get_refine_result", "confirm_refine", "create_stack",
     "update_stack", "list_stacks", "create_run", "update_run_status", "get_market_news",
+    "run_backtest_sweep", "get_backtest_sweep_result", "get_screen_picks", "get_market_clock", "close_position",
 ) + REQUIRED_TOOLS + ("save_agent_settings",)
 
 FORBIDDEN: list[tuple[str, str]] = [

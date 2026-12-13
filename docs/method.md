@@ -1,43 +1,63 @@
 # How the agent tells an edge from luck
 
-An idea can look good on past prices by luck. The agent runs three tests in order, and an idea moves on only when it passes the one before.
+An idea can look good on past prices by luck. The agent runs three tests in order, and an idea moves on only when it passes the one before. Most ideas fail. When none passes, the agent runs nothing and says so: it never starts a run to look busy.
+
+## Before any test: SPY on your own engine
+
+The agent backtests buying and holding SPY on **2017 to 2024** and on the HOLDOUT window, on the same backtest engine it uses for every idea. It measures this on your account, and again when Qwyx's engine changes, so each gate compares like with like.
+
+Some ideas never count for a gate: a basket of stocks picked by name (hindsight picks them), leveraged or inverse ETFs (they pass by market timing, not by a swing edge), and buying a fixed list and selling on a timer (that only churns a buy-and-hold position).
 
 ## 1. TUNE: find the best version
 
-The agent tests a small grid of versions of one idea on **2017 to 2024**. It tunes as much as it wants on this window. A version passes when, over that window:
+The agent tests a grid of versions of one idea on **2017 to 2024**, all in one sweep. It judges the grid as a whole. The best version passes when, over that window:
 
-- it made more dollars than buying and holding SPY with the same money,
+- it made money,
+- its Sharpe ratio (return for the risk taken) was at least 0.85, and at least 0.10 above SPY's on the same engine,
 - its worst drop was under 20%, and
-- it made at least 25 trades a year, so the result is not a few lucky trades.
+- it made at least 200 trades (25 a year), so the result is not a few lucky trades.
 
-The agent picks the best version and writes down why, before it looks at any newer data.
+Then two checks that the best version is not luck:
 
-## 2. HOLDOUT: one look at data it never tuned on
+- **Plateau:** at least a third of the versions near it also did about as well as SPY on Sharpe, with a worst drop under 25%. One good version among bad ones is luck.
+- **Stability:** the best version made money, with enough trades, in each half of the window (2017 to 2020 and 2021 to 2024).
 
-The best version gets exactly **one** test on 2025 to the end of last month. The agent never tunes on this window. If the version fails, the whole idea is done: the agent does not try its siblings on the same data, because enough tries would pass by luck. The next idea must change the rule, not just a number.
+The agent writes down the best version and these numbers before it looks at any newer data.
 
-The test passes on the same three bars as TUNE.
+## 2. HOLDOUT: did the edge keep working?
+
+The best version gets exactly **one** test on 2025 to the end of last month. The agent never tunes on this window. If the version fails, the whole grid is done: the agent does not try its siblings on the same data, because enough tries would pass by luck. The next idea must change the rule, not just a number.
+
+The question here is "did the edge keep working", not "did it beat SPY". It passes when it made money, its Sharpe ratio was at least 0.50, its worst drop was under 20%, it traded about as often as on TUNE, its win rate and dollars per trade held up against TUNE, and it earned at least half of what SPY earned per dollar invested, so market drift alone does not pass.
 
 ## 3. The forward test: live prices, going forward
 
-A HOLDOUT pass runs on the Qwyx account you connected. After at least 20 closed trades, the agent compares the run with its backtest:
+A HOLDOUT pass runs on the Qwyx account you connected. After 20 closed trades, and once more at 30, the agent compares the run with its backtest:
 
-- the win rate is within 15 points of the backtest's,
+- the win rate is no more than 15 points below the backtest's,
 - the average dollars per closed trade are at least half the backtest's, and
-- the run is still ahead of SPY in dollars.
+- the run has made money.
 
-A run that passes is a winner. On Pro, the agent starts a second, larger run of it. The agent stops a run that is more than 10% of its run size behind SPY after 20 closed trades, or that drifts outside the gate after 30.
+A run that passes is a winner. On Pro, the agent starts a second, larger run of it.
 
-## Why dollars and SPY
+## Loss limits
 
-The agent reports every result in dollars, next to what the same money made in SPY over the same days. A strategy that made $800 while SPY made $1,500 left you $700 behind an index fund, even with a good-looking win rate.
+- **Per run:** the agent retires any Lab run that is down 10% of its budget.
+- **Per candidate:** after 20 closed trades, a run down more than 2.5% of its budget is retired.
+- **All runs together:** when all Lab runs, live and stopped, are down 10% of (dollars per run x most runs at once), the agent starts no new run until you write a new direction. It keeps researching.
+
+When it retires a run, it stops the run and sells that run's own shares (see [tools.md](tools.md)), so nothing is left without an exit.
+
+## Why the score is the runs' own dollars
+
+The agent's score is what its Lab runs made, in dollars. SPY is shown for information only: a run that sits in cash "beats" SPY when the market falls and still makes nothing.
 
 ## A worked example
 
-Made-up numbers. They show the method, not a result.
+Made-up numbers. They show the method, not a result. SPY on the same engine: TUNE Sharpe 0.75; HOLDOUT +$24,000 on $100,000.
 
-| Stage | Strategy | SPY, same money | Worst drop | Trades | Result |
+| Stage | Result | Sharpe | Worst drop | Trades | Verdict |
 |---|---|---|---|---|---|
-| TUNE, $100,000 | +$212,000 | +$185,000 | -16% | 240 | Pass |
-| HOLDOUT, $100,000 | +$31,000 | +$27,000 | -11% | 52 | Pass |
-| Forward test, $10,000 | +$700 | +$350 | -4% | 22 | Pass: win rate 57% against 60% in the backtest; $32 a trade against $60 in the backtest ($31,000 / 52 trades, scaled to $10,000), so more than half |
+| TUNE, $100,000 | +$90,000 | 0.92 | -15% | 260 | Pass: 9 of 18 versions at Sharpe 0.75 or more; both halves made money |
+| HOLDOUT, $100,000 | +$12,000, $40,000 invested on average | 0.70 | -11% | 52 | Pass: $0.30 per dollar invested against SPY's $0.24 (half is $0.12) |
+| Forward test, $10,000 | +$420 | | | 22 | Pass: win rate 58% against 61% in the backtest; $19 a trade against $23 in the backtest ($12,000 / 52 trades, scaled to $10,000), so more than half |

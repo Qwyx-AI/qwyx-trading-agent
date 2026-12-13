@@ -6,6 +6,8 @@ Qwyx gives your agent its tools over MCP, a standard way for AI tools to connect
 
 It reads your account and the market, runs backtests, keeps a research journal, and starts and stops its own runs. Every strategy, stack and run it makes has a name that starts with "Lab: ".
 
+It calls `close_position` for one job only: when it retires a Lab run, it sells that run's own shares, with the exact share count, so a stopped run leaves no shares that nothing manages. It never sells a symbol that another run or your own holdings also have; it lists those in its handoff instead. Qwyx allows this sale on a paper account only. On a real-money account the agent sells nothing and tells you which shares are left.
+
 <!-- tools:uses -->
 - `get_market_calendar`
 - `get_research_journal`
@@ -21,6 +23,10 @@ It reads your account and the market, runs backtests, keeps a research journal, 
 - `run_backtest`
 - `run_screen_backtest`
 - `get_screen_backtest_result`
+- `run_backtest_sweep`
+- `get_backtest_sweep_result`
+- `get_screen_picks`
+- `get_market_clock`
 - `create_strategy`
 - `refine_strategy`
 - `get_refine_result`
@@ -30,6 +36,7 @@ It reads your account and the market, runs backtests, keeps a research journal, 
 - `list_stacks`
 - `create_run`
 - `update_run_status`
+- `close_position`
 - `get_market_news`
 - `send_feedback_report`
 - `list_my_feedback_reports`
@@ -41,13 +48,12 @@ It reads your account and the market, runs backtests, keeps a research journal, 
 
 ## Turn these off
 
-The agent never calls these tools. Some place or cancel orders, close positions, share a strategy in public, delete your work, or set up recurring buys. Turn them off in your AI tool, so that no text the agent reads can make it call one.
+The agent never calls these tools. Some place or cancel orders, close all positions at once, share a strategy in public, delete your work, or set up recurring buys. Turn them off in your AI tool, so that no text the agent reads can make it call one.
 
 <!-- tools:never-call -->
 - `place_order`
 - `run_stack`
 - `create_allocation`
-- `close_position`
 - `close_all_positions`
 - `cancel_orders`
 - `cancel_all_orders`
