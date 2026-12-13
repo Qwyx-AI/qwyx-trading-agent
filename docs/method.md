@@ -19,7 +19,7 @@ The agent tests a grid of versions of one idea on **2017 to 2024**, all in one s
 
 Then two checks that the best version is not luck:
 
-- **Plateau:** at least a third of the versions near it also did about as well as SPY on Sharpe, with a worst drop under 25%. One good version among bad ones is luck.
+- **Plateau:** the grid has at least 9 distinct versions, and at least a third of all of them had a Sharpe ratio at least SPY's on the same engine, with a worst drop under 25%. One good version among bad ones is luck.
 - **Stability:** the best version made money, with enough trades, in each half of the window (2017 to 2020 and 2021 to 2024).
 
 The agent writes down the best version and these numbers before it looks at any newer data.
@@ -28,7 +28,7 @@ The agent writes down the best version and these numbers before it looks at any 
 
 The best version gets exactly **one** test on 2025 to the end of last month. The agent never tunes on this window. If the version fails, the whole grid is done: the agent does not try its siblings on the same data, because enough tries would pass by luck. The next idea must change the rule, not just a number.
 
-The question here is "did the edge keep working", not "did it beat SPY". It passes when it made money, its Sharpe ratio was at least 0.50, its worst drop was under 20%, it traded about as often as on TUNE, its win rate and dollars per trade held up against TUNE, and it earned at least half of what SPY earned per dollar invested, so market drift alone does not pass.
+The question here is "did the edge keep working", not "did it beat SPY". It passes when it made money, its Sharpe ratio was at least 0.50, its worst drop was under 20%, it made at least 24 trades a year (about 45 over two years), its win rate and dollars per trade held up against TUNE, and it earned at least half of what SPY earned per dollar invested, so market drift alone does not pass.
 
 ## 3. The forward test: live prices, going forward
 
