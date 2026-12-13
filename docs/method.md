@@ -40,6 +40,12 @@ A HOLDOUT pass runs on the Qwyx account you connected. After 20 closed trades, a
 
 A run that passes is a winner. On Pro, the agent starts a second, larger run of it.
 
+## News as a filter (Pro)
+
+When news tests are on, the agent checks whether a news filter makes a working screen better. It takes the screen of a version that passed HOLDOUT (or, until one has, the best screen still in play), and backtests its 6 best versions with and without news criteria: recent headlines, their sentiment, and no bearish news. Qwyx's news history starts in mid-2021, so this test uses its own window, from June 2021 to the end of TUNE (by default **2021 to 2024**).
+
+A news version passes when, over that window, its Sharpe ratio is at least 0.20 above the same version without news, it meets the TUNE bar above (Sharpe at least 0.85 and at least 0.10 above SPY's on the same window, it made money, worst drop under 20%, at least 25 trades a year). Then it gets one HOLDOUT test like any other best version, and a forward test if it passes.
+
 ## Loss limits
 
 - **Per run:** the agent retires any Lab run that is down 10% of its budget.

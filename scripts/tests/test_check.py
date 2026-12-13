@@ -190,6 +190,15 @@ def test_trading_agent_has_no_v8_leftovers(tmp_path):
     assert len(check.check_contract(tmp_path)) == 1
 
 
+def test_retired_news_check_runs_are_flagged(tmp_path):
+    ok = "`run_usd` `max_runs` `holdout_start` `news_track` `list_directions` `send_feedback_report`"
+    write(tmp_path, "skills/trading-agent/SKILL.md", ok + " news criteria on NEWS-TUNE")
+    assert check.check_contract(tmp_path) == []
+    write(tmp_path, "skills/trading-agent/SKILL.md", ok + ' stack "Lab: News Catalyst"')
+    write(tmp_path, "docs/method.md", "the two news-check runs")
+    assert len(check.check_contract(tmp_path)) == 2
+
+
 def test_trading_agent_uses_settings(tmp_path):
     write(tmp_path, "skills/trading-agent/SKILL.md", "`run_usd` `max_runs`")
     assert len(check.check_contract(tmp_path)) == 4

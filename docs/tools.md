@@ -37,7 +37,6 @@ It calls `close_position` for one job only: when it retires a Lab run, it sells 
 - `create_run`
 - `update_run_status`
 - `close_position`
-- `get_market_news`
 - `send_feedback_report`
 - `list_my_feedback_reports`
 - `list_directions`
