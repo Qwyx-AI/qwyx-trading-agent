@@ -3,7 +3,7 @@ name: doctor
 description: Check that the Qwyx Trading Agent can run safely - the Qwyx connection, the tools it needs, the account, and settings that fit the plan. Run it at setup and at the start of every scheduled session. Stops at the first failed check and says how to fix it.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Doctor
@@ -74,7 +74,7 @@ The agent deploys and refreshes runs in the first session of a trading day, befo
 
 ## 7. Tools that change money are off
 
-The agent never calls the tools listed under "Turn these off" in docs/tools.md. They place or cancel orders, close all positions at once, share a strategy in public, delete work, or set up recurring buys.
+The agent never calls the tools listed under "Turn these off" in docs/tools.md. They place or cancel orders, sell shares that the trader or another run may also hold, close all positions at once, share a strategy in public, delete work, or set up recurring buys.
 
 At setup (the bootstrap skill):
 

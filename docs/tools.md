@@ -6,7 +6,9 @@ Qwyx gives your agent its tools over MCP, a standard way for AI tools to connect
 
 It reads your account and the market, runs backtests, keeps a research journal, and starts and stops its own runs. Every strategy, stack and run it makes has a name that starts with "Lab: ".
 
-It calls `close_position` for one job only: when it retires a Lab run, it sells that run's own shares, with the exact share count, so a stopped run leaves no shares that nothing manages. It never sells a symbol that another run or your own holdings also have; it lists those in its handoff instead. Qwyx's order tools, `close_position` included, work only on a paper account. On a real-money account Qwyx refuses the sale, so the agent sells nothing and lists each symbol with the exact share count in its handoff, for you to sell in the Qwyx app.
+It sells for one job only: when it retires a Lab run, it calls `close_run`, which stops the run, cancels the run's own open orders and stop orders, and sells exactly that run's own shares, so a stopped run leaves no shares that nothing manages. It never sells shares that you or another run hold in the same symbol. Qwyx's order tools, `close_run` included, work only on a paper account. On a real-money account Qwyx refuses the sale, so the agent stops the run, sells nothing, and lists each symbol with the exact share count in its handoff, for you to sell in the Qwyx app.
+
+It reads your risk limits with `get_risk_profile`. It calls `update_risk_profile` only when one of your directions allows it, and then only to raise the volatility limit (volatility_max) to at most 1.5, after a backtest showed that the higher limit helps. A risk limit applies to everything on your account, so it says in its handoff what it changed.
 
 <!-- tools:uses -->
 - `get_market_calendar`
@@ -36,7 +38,9 @@ It calls `close_position` for one job only: when it retires a Lab run, it sells 
 - `list_stacks`
 - `create_run`
 - `update_run_status`
-- `close_position`
+- `close_run`
+- `get_risk_profile`
+- `update_risk_profile`
 - `send_feedback_report`
 - `list_my_feedback_reports`
 - `list_directions`
@@ -47,7 +51,7 @@ It calls `close_position` for one job only: when it retires a Lab run, it sells 
 
 ## Turn these off
 
-The agent never calls these tools. Some place or cancel orders, close all positions at once, share a strategy in public, delete your work, or set up recurring buys. Turn them off in your AI tool, so that no text the agent reads can make it call one.
+The agent never calls these tools. Some place or cancel orders, sell shares that you or another run may also hold, close all positions at once, share a strategy in public, delete your work, or set up recurring buys. Turn them off in your AI tool, so that no text the agent reads can make it call one.
 
 <!-- tools:never-call -->
 - `place_order`
@@ -65,6 +69,7 @@ The agent never calls these tools. Some place or cancel orders, close all positi
 - `resume_dca_schedule`
 - `cancel_dca_schedule`
 - `ask_qwyx`
+- `close_position`
 <!-- /tools:never-call -->
 
 ## How to turn tools off

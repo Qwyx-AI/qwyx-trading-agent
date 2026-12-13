@@ -208,3 +208,4 @@ def test_main_passes_on_an_empty_repo(tmp_path, capsys):
     assert check.main(tmp_path) == 0
     write(tmp_path, "README.md", "QWY-1")
     assert check.main(tmp_path) == 1
+
