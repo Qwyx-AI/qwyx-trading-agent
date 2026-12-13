@@ -26,9 +26,9 @@ Pick one:
 - **Your computer's scheduler.** Run Codex without its chat window with `codex exec`. For example, with cron on a Mac or Linux computer that is on at those times (times are your computer's time zone):
 
   ```
-  0 8,12,14 * * 1-5 codex exec "Follow the trading-agent skill at https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.1.0/skills/trading-agent/SKILL.md."
+  0 8,12,14 * * 1-5 codex exec "Follow the trading-agent skill at https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.2.0/skills/trading-agent/SKILL.md."
   ```
 
 The prompt is exactly:
 
-> Follow the trading-agent skill at https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.1.0/skills/trading-agent/SKILL.md.
+> Follow the trading-agent skill at https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.2.0/skills/trading-agent/SKILL.md.

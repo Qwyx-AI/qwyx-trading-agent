@@ -12,7 +12,7 @@
 
 Coding agents like Claude Code, Codex, and Cursor work well on software because they have real tools: they can run code, inspect test failures, and iterate. In the stock market, those same models are usually stuck in a chat window with no backtester, no point-in-time data, and no safe execution layer.
 
-[Qwyx](https://qwyx.ai/?utm_source=github&utm_medium=readme&utm_campaign=trading-agent) gives your AI agent that infrastructure over MCP. Connect your client, paste one setup prompt, and this open-source agent wakes up on a schedule (three times a day by default) to generate swing-trading hypotheses, backtest them across eight years of market regimes, validate the best candidate on out-of-sample data, and forward-test passing strategies on your Qwyx account. Every result is tracked in dollars right next to what SPY made with the same money.
+[Qwyx](https://qwyx.ai/?utm_source=github&utm_medium=readme&utm_campaign=trading-agent) gives your AI agent that infrastructure over MCP. Connect your client, paste one setup prompt, and this open-source agent wakes up on a schedule (three times a day by default) to generate swing-trading hypotheses, backtest them across eight years of market regimes, validate the best candidate on out-of-sample data, and forward-test passing strategies on your Qwyx account. Every result is tracked in dollars, with what SPY made with the same money shown for reference.
 
 <p align="center">
 <a href="https://qwyx.ai/?utm_source=github&utm_medium=readme&utm_campaign=trading-agent"><img src="https://img.shields.io/badge/Join_the_waitlist-qwyx.ai-C8B87A?style=for-the-badge&labelColor=08090B" alt="Join the Qwyx waitlist"></a><br>
@@ -39,21 +39,21 @@ flowchart LR
     idea(["New idea"]) --> tune
 
     subgraph past["Past prices"]
-        tune["<b>1. TUNE</b><br/>2017 to 2024<br/>beat SPY in dollars"]
-        hold["<b>2. HOLDOUT</b><br/>one look at<br/>2025 to last month"]
+        tune["<b>1. TUNE</b><br/>2017 to 2024<br/>Sharpe 0.85+, stable"]
+        hold["<b>2. HOLDOUT</b><br/>one look: did the<br/>edge keep working?"]
     end
 
     subgraph live["Live prices, going forward"]
-        fwd["<b>3. FORWARD TEST</b><br/>20+ closed trades<br/>still ahead of SPY"]
+        fwd["<b>3. FORWARD TEST</b><br/>20+ closed trades<br/>making money"]
     end
 
     tune -- "best version passes" --> hold
     hold -- "passes" --> fwd
     fwd -- "passes" --> win(["Winner:<br/>a larger run"])
 
-    tune -. "fails: try the next version" .-> idea
+    tune -. "fails: try a new rule" .-> idea
     hold -. "fails: the whole idea is out" .-> out(["Retired"])
-    fwd -. "falls behind SPY" .-> out
+    fwd -. "loses money or hits a loss limit" .-> out
 
     classDef start fill:#08090B,stroke:#9CA3AF,color:#F2F0EA
     classDef test fill:#14161A,stroke:#C8B87A,stroke-width:2px,color:#F2F0EA
@@ -68,24 +68,26 @@ flowchart LR
     linkStyle default color:#E0D3A0
 ```
 
-- **1. TUNE (2017 to 2024):** Tests parameter variations across eight years covering the 2018 sell-off, the 2020 crash, and the 2022 bear market. To advance, a strategy must beat buying and holding SPY in dollars, keep maximum drawdown under 20%, and make at least 25 trades per year.
-- **2. HOLDOUT (2025 to last month):** Gives the single best tuned version one shot on out-of-sample data. If it fails, the whole idea is retired rather than re-tuned against the holdout window.
-- **3. FORWARD TEST (live prices):** Deploys passing strategies to your connected Qwyx account. After 20 closed trades, win rate must stay within 15 percentage points of the backtest, average profit per trade must reach at least half the backtest's, and total dollar return must stay ahead of SPY.
+- **1. TUNE (2017 to 2024):** Tests a grid of parameter variations in one sweep across eight years covering the 2018 sell-off, the 2020 crash, and the 2022 bear market. To advance, the best version must make money with a Sharpe ratio of at least 0.85 and at least 0.10 above SPY's (measured on your own backtest engine), keep maximum drawdown under 20%, and make at least 200 trades. Its neighbors in the grid must also do well (no lone lucky cell), and it must make money in each half of the window. Leveraged and inverse ETFs and hand-picked baskets never count.
+- **2. HOLDOUT (2025 to last month):** Gives the single best tuned version one shot on out-of-sample data, to check that the edge kept working. If it fails, the whole grid is closed rather than re-tuned against the holdout window.
+- **3. FORWARD TEST (live prices):** Deploys passing strategies to your connected Qwyx account. After 20 closed trades, win rate must be no more than 15 percentage points below the backtest's, average profit per trade must reach at least half the backtest's, and the run must have made money.
+
+Loss limits sit on top: a run down 10% of its budget is retired and its own shares are sold (on a real-money account, where Qwyx refuses the agent's sales, it tells you each symbol and share count to sell), and when all Lab runs together are down past a limit, the agent starts no new run until you say so. The agent's score is the dollars its own runs made; SPY is shown for information only. If nothing passes, nothing runs: the agent never deploys a strategy just to look busy.
 
 See [docs/method.md](docs/method.md) for the full promotion and retirement rules plus a worked example.
 
 ## What a session handoff looks like
 
-At the end of every scheduled run, the agent posts a concise handoff note to the **Your agent** page in Qwyx so you can see what it tested, what passed, and how active runs compare to SPY. Example (sample numbers):
+At the end of every scheduled run, the agent posts a concise handoff note to the **Your agent** page in Qwyx so you can see what it tested, what passed, and what its runs made in dollars. Example (sample numbers):
 
-> **Session handoff:** Tested 9 versions of a dip-buy idea on sector ETFs. The best one made $212,000 on $100,000 over TUNE; SPY made $185,000. Its worst drop was 16%, over 240 trades. It gets its HOLDOUT check next session. Your 2 runs: +$310 and -$120, against SPY's +$180 over the same days. Nothing retired today.
+> **Session handoff:** Lab score: +$190 over 2 live runs (+$310 and -$120). Tested 18 versions of a pullback idea on a monthly screen of liquid uptrends. The best one had Sharpe 0.92 (SPY 0.75 on the same engine) and made $90,000 on $100,000 over TUNE, with a worst drop of 15% over 260 trades; 9 of 18 versions reached SPY's Sharpe, and both halves made money. It gets its HOLDOUT check next session. Nothing retired today.
 
 ## Get started
 
 Requires a Qwyx account ([join the waitlist](https://qwyx.ai/?utm_source=github&utm_medium=readme&utm_campaign=trading-agent)) and an MCP-compatible AI client.
 
 1. **Connect your client to Qwyx:** Follow the setup guide for [Claude Code](docs/setup-claude-code.md), [Codex](docs/setup-codex.md), [Cursor](docs/setup-cursor.md), [Gemini CLI](docs/setup-gemini-cli.md), or [Grok Bot](docs/setup-grok-bot.md).
-2. **Paste the setup prompt:** In Qwyx, open **Your agent**, click **Copy setup line**, and paste it into your client. The prompt reads: Set up the [**Qwyx Trading Agent**](https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.1.0/skills/bootstrap/SKILL.md).
+2. **Paste the setup prompt:** In Qwyx, open **Your agent**, click **Copy setup line**, and paste it into your client. The prompt reads: Set up the [**Qwyx Trading Agent**](https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.2.0/skills/bootstrap/SKILL.md).
 3. **Set your limits:** Answer a few quick questions (such as dollar allocation per run and schedule). The agent saves your preferences in Qwyx, schedules itself, and tells you when the first research session starts.
 
 ## Steering and control
