@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.4.0 - 2026-12-13
+
+Requires Qwyx with custom strategies and earnings screens (released 2026-12-13).
+
+- The agent can write its own strategies when no template fits an idea: `create_custom_strategy` (a rule in plain words, or code), `get_custom_strategy_result` and `confirm_custom_strategy`. It sweeps their tunable settings inside their bounds with the same gates as a template, and deploys them with `create_run` and the code_sha256 from the backtest. A run paused because its code changed is retired, never resumed. One draft runs at a time. When the account's monthly AI allowance is used up, the agent tries again the next session.
+- A new earnings-drift family: weekly screens on recent earnings reports from SEC filings (`earnings_days`, `earnings_reported`, `sue_min`, `earnings_return_min_pct`), held until each position's own exit. The agent writes each result's share of companies without SEC data next to its numbers, because a high share makes the result look better than it is. If the earnings data is not loaded yet, it skips the family that session.
+- Custom rules come after the template families, with the reason for the edge in the hypothesis note.
+- Every strategy sees about 137 daily bars at each decision, in backtests and live runs alike, so the agent keeps lookbacks at 100 bars or less.
+
 ## v0.3.0 - 2026-12-13
 
 Requires the Qwyx release of 2026-12-13 or later.

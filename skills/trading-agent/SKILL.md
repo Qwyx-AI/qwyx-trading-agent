@@ -3,7 +3,7 @@ name: trading-agent
 description: The Qwyx Trading Agent's scheduled session - research swing-trading strategies with backtests, run the ones that pass on the trader's Qwyx account, retire the ones that fail or lose too much, and leave a handoff note. Use it when a scheduled job says "Follow the trading-agent skill".
 license: MIT
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Qwyx Trading Agent: one session
@@ -33,7 +33,7 @@ Never save settings (`save_agent_settings`) in a scheduled session. Only the set
 
 ## Tools this session needs
 
-This skill needs the Qwyx release of 2026-12-13 or later. At the start of every session (step 0), check that each of these tools is in your tool list:
+This skill needs Qwyx with custom strategies and earnings screens (released 2026-12-13). At the start of every session (step 0), check that each of these tools is in your tool list:
 
 <!-- tools:session -->
 - `get_market_calendar`
@@ -54,6 +54,9 @@ This skill needs the Qwyx release of 2026-12-13 or later. At the start of every 
 - `refine_strategy`
 - `get_refine_result`
 - `confirm_refine`
+- `create_custom_strategy`
+- `get_custom_strategy_result`
+- `confirm_custom_strategy`
 - `create_stack`
 - `update_stack`
 - `list_stacks`
@@ -89,7 +92,7 @@ Positions are account-wide, so a Lab run in a symbol the trader holds shares the
 3. Call `get_research_journal` with kind "note" and limit 5. It returns your 5 newest notes in full. Read your latest "Session handoff:" note first. Then call it with kind "run" and limit 10 for your runs (this returns a short summary: a note over 200 characters is cut). Never call `get_research_journal` without a kind or a strategy_id, or with a limit above 20: the full journal grows too large to read. It returns a short summary by default; pass detail "full" only for one strategy (its strategy_id and limit 5) when you need a sweep's whole table. For one config's numbers, use `find_prior_experiments`.
 4. Pull live state: `get_positions`, `list_orders`, `list_runs`, and `get_performance` with period "all". In its runs list, per run: trades = closed trades, wins / trades = win rate, pl = dollar P&L, held = the shares the run holds, invested_pct = how much of its budget it held in positions on average, and mostly_cash = true when that is under 25%. If runs_status is "loading", do not judge any forward gate this session; say so in the handoff. Never trust remembered positions or numbers. Call `list_strategies` only when you need a strategy id or a template's settings.
    In `list_orders`, check every Lab run order (source "Strategy run") since your last handoff. An order that is expired or rejected, or canceled with filled_qty 0, means the run did not trade. Name each one in the handoff under RUNNING, and report it with `send_feedback_report` (one report for all of them). For a run on the equal_weight template, also compare its stack with its orders and holdings: a stack symbol with no order and no holding was skipped, which is a bug too (unless its price is above the run's position size; see TRADING). For a run with its own entry signal (momentum, mean_reversion, trend_following, volatility_harvesting), no order on a day is normal. "No open orders" does not mean the runs traded.
-5. Trading sessions only: apply the loss limits first, then the forward gate, to every live Lab run (TRADING and RESEARCH PIPELINE). Do any retire that a handoff lists under RETIRE PENDING. Then check each screen run's refresh (TRADING).
+5. Trading sessions only: apply the loss limits first, then the forward gate, to every live Lab run (TRADING and RESEARCH PIPELINE). Retire any Lab run that `list_runs` shows paused with paused_reason "strategy_code_changed" (CUSTOM STRATEGIES). Do any retire that a handoff lists under RETIRE PENDING. Then check each screen run's refresh (TRADING).
 6. Spend the rest of the session on the research pipeline: move the most promising candidate forward a stage first, and only then test a new batch.
 7. Before every `run_backtest`, call `find_prior_experiments` with the same strategy_id, start_date, end_date, symbols or stack_id, allocation_mode, allocation_pct, `commission_pct`, `slippage_bps` and `risk_limits` (if any); before every `run_screen_backtest` or screen sweep, call it with `screen_backtest` set to the same settings (`commission_pct`, `slippage_bps` and `risk_limits` stay at the top level). If already_run is true, do not rerun it; use the numbers in exact_matches. For a sweep, look in same_strategy for a sweep with the same grid and universe. Results from older backtest engines come back in older_engine_matches and do not count as already run: rerun a test when you need its numbers for a decision, and never mix old and new numbers in one comparison. A result recorded with other cost settings (every result from before the cost settings existed) comes back in same_strategy, not in exact_matches: it is not already run either.
 8. Act with Qwyx tools. Before a batch of tests, add one research note kind "hypothesis" with: the idea, why the edge should exist (who is on the other side of the trade and why they keep losing), the universe rule and every variant in the batch. Always pass symbols, stack_id or a screen (there is no default symbol). Run a batch as one `run_backtest_sweep` (at most 50 combinations; poll `get_backtest_sweep_result`). Each row gives net_profit_usd, sharpe_ratio, max_drawdown, total_trades, win_rate, avg_invested_usd and beats_spy_usd, and the sweep returns an experiment_id (use it for `set_experiment_status`). After a batch, add one kind "finding" note with a table of every variant's numbers, average invested included.
@@ -103,7 +106,9 @@ Per session: at most `max_backtests_per_session` new backtests (`run_backtest`, 
 
 Costs: every `run_backtest`, `run_screen_backtest`, `run_backtest_sweep` and `find_prior_experiments` call passes `commission_pct` 0 and `slippage_bps` 5 at the top level (never inside `screen_backtest`). Left out, a backtest charges 0.1% commission a side, which an Alpaca stock trade never pays, so a strategy that trades often looks worse than it would trade. Alpaca charges no commission; 5 basis points a side is an assumption for an open fill in liquid stocks. If the trader's direction gives other cost values, use those, the same in every call. Results show commission_paid_usd. Every result recorded before the cost settings existed ran with the old costs and an older engine: rerun a batch before you judge it. A HOLDOUT look already used stays used.
 
-Sizing (backtest the way you trade): every backtest uses allocation_mode "equal_weight", which splits the backtest's capital equally across its positions, the same way a fixed_dollar run splits its `run_usd`. Never backtest with "strategy_native" (it makes small bets and leaves most capital idle, so it cannot be compared with a live run). Keep position_pct, max_positions, the exit settings (stop_loss_pct, atr_stop_mult, max_hold_days, take_profit_pct, trailing_stop_pct), rebuy_after_exit, reinvest and the regime settings the same in the backtest and the live run. A setting exists only if `list_strategies` shows it for that template.
+Sizing (backtest the way you trade): every backtest uses allocation_mode "equal_weight", which splits the backtest's capital equally across its positions, the same way a fixed_dollar run splits its `run_usd`. Never backtest with "strategy_native" (it makes small bets and leaves most capital idle, so it cannot be compared with a live run). Keep position_pct, max_positions, the exit settings (stop_loss_pct, atr_stop_mult, max_hold_days, take_profit_pct, trailing_stop_pct), rebuy_after_exit, reinvest and the regime settings the same in the backtest and the live run. A setting exists only if `list_strategies` shows it for that template, or the custom strategy declares it (CUSTOM STRATEGIES).
+
+History window: at each decision, every strategy (template or custom) sees the last 200 calendar days of daily bars, about 137 bars, in backtests and live runs alike. A setting or rule that needs more history (a 200-day average, a 52-week high) never warms up and never trades. Keep every lookback at 100 bars or less. The market-regime filter (regime_sma_days) reads its own, longer history, so this window does not limit it.
 
 Windows (always use exactly these dates, so `find_prior_experiments` matches):
 
@@ -116,7 +121,7 @@ SPY benchmark (measure it, never assume it). The gates compare a strategy with b
 
 Universe rule (no hand-picked stocks). You know how most stocks did in these years, so a basket you pick by name carries that hindsight into the test. Every universe must come from a rule written in the hypothesis note before the test:
 
-- a point-in-time screen with `run_screen_backtest`, or `run_backtest_sweep` with `screen_backtest` (it re-screens on each rebalance date using only data up to then; poll `get_screen_backtest_result` or `get_backtest_sweep_result` while it runs). This is the preferred universe for stocks. Pass the criteria as screen (not template_id or filters), with screen.exclude_non_common true, min_price 10 or more and min_avg_volume 1000000 or more, so a live fill is realistic. Use only criteria it can rebuild (price, volume, average and relative volume, % change over N sessions). A screen that needs skip_unsupported does not count for a gate. Use rebalance "weekly" or "monthly" with max_picks 5 to 25, or rank_by "dollar_volume". If a call is refused for too many distinct symbols, tighten the screen rather than report it.
+- a point-in-time screen with `run_screen_backtest`, or `run_backtest_sweep` with `screen_backtest` (it re-screens on each rebalance date using only data up to then; poll `get_screen_backtest_result` or `get_backtest_sweep_result` while it runs). This is the preferred universe for stocks. Pass the criteria as screen (not template_id or filters), with screen.exclude_non_common true, min_price 10 or more and min_avg_volume 1000000 or more, so a live fill is realistic. Use only criteria it can rebuild (price, volume, average and relative volume, % change over N sessions, and the earnings criteria in EARNINGS-DRIFT FAMILY). A screen that needs skip_unsupported does not count for a gate. Use rebalance "weekly" or "monthly" with max_picks 5 to 25, or rank_by "dollar_volume". If a call is refused for too many distinct symbols, tighten the screen rather than report it.
 - or unleveraged ETFs that traded for the whole window (for example the sector SPDRs XLK XLF XLE XLV XLY XLP XLI XLU XLB, plus broad index, bond and gold ETFs) with a template that has its own entry signal (momentum, mean_reversion, trend_following, volatility_harvesting).
 
 These never count for a gate:
@@ -155,6 +160,50 @@ Report beats_spy_usd as information only, never as a gate or the score.
 
 Systems that a direction asks for, and that start as screen-allocate-run stacks, stay on a forward-test-only path unless the direction says otherwise: labeled "not backtested", with the loss limits and the time box in TRADING, and a gate of at least 40 closed trades and pl above $0. Once per system, run each of its screener templates on HOLDOUT only with `run_screen_backtest` (template_id, skip_unsupported true), and report those results next to the run's own numbers. They are reference only: never deployed, never in the pipeline, not counted in the HOLDOUT limit, and they change nothing about those runs.
 
+## What to test, in order
+
+A trader's direction comes first. Otherwise test one family per batch, each with a new entry rule or universe rule, and write the hypothesis note first:
+
+1. Template families: a batch on each template with its own entry signal (momentum, mean_reversion, trend_following, volatility_harvesting), each on a universe rule above, and the earnings-drift family below. Test the earnings-drift family early.
+2. Custom rules (CUSTOM STRATEGIES), only after each template family has a judged batch. One rule per session. Write an entry rule the templates cannot express, and put its reason in the hypothesis note: who is on the other side of the trade and why they keep losing. For example: buy after 3 or more down closes in a row on volume at least twice its 20-day average, in a stock above its 50-day average; or buy the first close back above the 5-day high after a drop on earnings.
+
+When every family has failed, say so in the handoff with the best combination of each family, and keep sessions short until the trader adds a direction.
+
+## Earnings-drift family
+
+Investors react slowly to an earnings surprise, so the price of a company with a large surprise can keep moving the same way for weeks. Who is on the other side: investors who sell too soon after good news.
+
+Qwyx screens on earnings from SEC filings, with reports from 2016-01-04 on. The screen criteria:
+
+- `earnings_days`: the sessions looked at, from 1 to 63, the screen's own session included.
+- `earnings_reported`: true when the company reported quarterly earnings in those sessions.
+- `sue_min`: the smallest earnings surprise, in standard deviations. The surprise is earnings per share against the same quarter a year before. Qwyx has no analyst estimates, so there is no "beat the consensus" criterion.
+- `earnings_return_min_pct`: the smallest return, in percent, on the first session that could trade on the report.
+
+They are point in time. A report counts from the first session that opens after it was filed. The surprise is readable only after the company files the quarterly report (10-Q or 10-K) that carries the earnings per share, which can be days or weeks after the earnings release.
+
+The batch: the equal_weight template on a weekly screen with exclude_non_common true, min_price 10, min_avg_volume 1000000, `earnings_days` 5, `earnings_reported` true, max_picks 25 and rank_by "dollar_volume". Pass `on_drop` "hold_until_exit" in the screen backtest and in `create_run`, so the next weekly screen does not sell a position the drift still needs. Vary `sue_min` 1 and 2 and `earnings_return_min_pct` 0, 2 and 4 in the screen, and max_hold_days 20 and 40 and stop_loss_pct 0 and 10 in the grid: 24 combinations. A sweep runs its screen once, and its grid varies only the strategy's settings, so run one `run_backtest_sweep` for each of the 6 screens (4 combinations each), and judge all 24 as one batch. A weekly screen enters a report up to 5 sessions late; that delay is part of what the batch measures.
+
+Coverage: every screen result with earnings criteria has earnings_coverage. Read its candidates_without_sec_filings_pct: the share of the screen's candidates that Qwyx has no SEC filings for. Those companies never pass an earnings criterion, and many of them were later delisted, more often after losses, so a high share makes the result look better than it is. Write the value in the finding note next to the numbers, and say so plainly when it is above 15%.
+
+If Qwyx refuses an earnings screen because its earnings data is not loaded yet, skip this family this session and test the next one. Report it with `send_feedback_report` only when it is still refused two or more trading days later.
+
+## Custom strategies
+
+When no template can express an entry rule, write the strategy yourself:
+
+1. Call `create_custom_strategy` with a `name` "Lab: Custom <idea>", the rule in plain words (`rule`) or Python code (`source_code`), `symbols` or a `stack_id`, and `start_date` and `end_date` for a short preview backtest. Ask for 2 to 4 tunable settings with sensible bounds, and keep every lookback at 100 bars or less (History window, RESEARCH PIPELINE). A rule in plain words uses the account's monthly AI allowance; code does not. It saves work on the account: it needs the trader's approval when asked.
+2. If it returns status "running", call `get_custom_strategy_result` with its `job_id` about every 10 seconds until it returns the draft: its code, its code_sha256, its tunable settings with their bounds (tunable_parameters) and a preview backtest. The preview counts for no gate.
+3. Read the draft's code and explanation, and check that it does what the rule says. Then call `confirm_custom_strategy` with the `job_id` to save it as a strategy. It needs the trader's approval when asked.
+
+- Only one draft runs at a time on the account. Wait for it to finish before you start another.
+- If Qwyx refuses a draft because the account's AI allowance for the month is used up (ai_limit_reached), say so in the handoff and try again next session. Do not report it.
+- A saved strategy's code never changes. A changed idea is a new custom strategy, and it starts again at TUNE.
+- Research it like a template, with the same windows, costs, sizing, universe rule and gates. Run it on a point-in-time screen (a screen from an earlier family, unless the rule needs another). Its `run_backtest_sweep` grid takes its own tunable settings, inside their bounds, plus the shared exit and sizing settings (stop_loss_pct, max_hold_days, position_pct and the others). Sweep 9 to 27 combinations over its tunable settings, with stop_loss_pct 0 and 10.
+- Backtests and sweeps report the code_sha256 they ran, and `find_prior_experiments` matches only results of the same code.
+- Deploy it like any strategy (TRADING), and also pass `create_run` `code_sha256` set to the value from its backtest, so Qwyx refuses the run if the code differs.
+- A run whose strategy code changed after it was deployed stops trading and shows paused_reason "strategy_code_changed" in `list_runs`. Retire it (TRADING). Never resume it.
+
 ## Free plan
 
 When `get_plan` says "free":
@@ -181,8 +230,9 @@ Only when `news_track` is true. Swing trades should use news, not just chart sig
 ## Trading
 
 - Trade on the account the trader connected. On a real-money account, Qwyx pauses each new run before its first order until the trader approves it in the app. Say so in the handoff, and never try to approve a run or get around that pause.
-- Calls that change the account (`create_run`, `create_stack`, `update_stack`, `update_run_status`, `close_run`, `update_risk_profile`) need the trader's approval when your AI tool or Qwyx asks for it. Wait for the answer. If the trader declines, or nobody can answer in a scheduled session, do not try another way: write what you wanted to do and why in the handoff.
+- Calls that change the account (`create_run`, `create_stack`, `update_stack`, `update_run_status`, `close_run`, `update_risk_profile`, `create_custom_strategy`, `confirm_custom_strategy`) need the trader's approval when your AI tool or Qwyx asks for it. Wait for the answer. If the trader declines, or nobody can answer in a scheduled session, do not try another way: write what you wanted to do and why in the handoff.
 - To deploy a screen strategy: `create_run` with `screen_binding` set to the backtest's exact screen, max_picks, rank_by and rebalance, no stack_id, execution_mode "daily", allocation_mode "fixed_dollar", allocation_amount `run_usd` (`winner_run_usd` for a WINNER's second run) and `max_loss_pct` 10. `create_run` changes the account: it needs the trader's approval when asked. Qwyx creates the run's own stack and refreshes it with the screen's picks before the run's first cycle of each week or month, by the same rule the screen backtest used, so the live run trades the same picks. `max_loss_pct` 10 is the run limit below, held on the Qwyx server: at -10% of its budget, Qwyx sells the run's own shares and stops it. Use a lower value if the trader's direction asks for one, never a higher one.
+- To deploy a custom strategy, also pass `create_run` `code_sha256` with the value from its backtest. A run with paused_reason "strategy_code_changed" is retired by the retire steps below, never resumed.
 - To deploy an ETF strategy on a fixed list: `create_stack` "Lab: <name>" with the backtested symbols, then `create_run` the same way with that stack_id and no `screen_binding`.
 - Before you deploy, check `get_positions`: if the account holds a symbol outside a Lab run that the run may buy, say so in the handoff (positions are account-wide). If a pick's price is above the run's position size, the run cannot buy it (runs buy whole shares): say so in the handoff, and do not report it as a bug. Pass `create_run` on_drop "sell_on_drop" when the backtest used "sell" or "sell_on_drop", and "hold_until_exit" when it used hold_until_exit. Daily runs trade at 9:25 AM ET, so deploy in the first session of a trading day.
 - A screen-bound run refreshes itself. Each trading session, read its screen_refresh in `list_runs` and write the date of its last refresh (last_refreshed_at) in the handoff. If screen_refresh shows a failure, or no refresh in the current week (weekly) or month (monthly) after the run's first cycle, report it with `send_feedback_report`. A Lab screen run deployed without `screen_binding` (`screen_binding` null) is refreshed by hand on its rebalance cadence, in the first session of a trading day: `get_screen_picks` with the backtest's screen, max_picks and rank_by, then `update_stack` with symbols set to exactly the new picks.

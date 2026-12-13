@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 PACKAGE = "qwyx-trading-agent"
 REPO_URL = "https://github.com/Qwyx-AI/qwyx-trading-agent"
 MCP_URL = "https://api.qwyx.ai/mcp/"
@@ -39,7 +39,8 @@ USES: tuple[str, ...] = (
     "get_market_calendar", "get_research_journal", "find_prior_experiments", "add_research_note",
     "set_experiment_status", "search_research_notes", "get_positions", "list_orders", "list_runs",
     "list_strategies", "get_performance", "run_backtest", "run_screen_backtest", "get_screen_backtest_result",
-    "create_strategy", "refine_strategy", "get_refine_result", "confirm_refine", "create_stack",
+    "create_strategy", "refine_strategy", "get_refine_result", "confirm_refine",
+    "create_custom_strategy", "get_custom_strategy_result", "confirm_custom_strategy", "create_stack",
     "update_stack", "list_stacks", "create_run", "update_run_status",
     "run_backtest_sweep", "get_backtest_sweep_result", "get_screen_picks", "get_market_clock", "close_run",
     "get_risk_profile", "update_risk_profile",

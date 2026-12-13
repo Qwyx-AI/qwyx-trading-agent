@@ -8,6 +8,8 @@ It reads your account and the market, runs backtests, keeps a research journal, 
 
 It sells for one job only: when it retires a Lab run, it calls `close_run`, which stops the run, cancels the run's own open orders and stop orders, and sells exactly that run's own shares, so a stopped run leaves no shares that nothing manages. It never sells shares that you or another run hold in the same symbol. Qwyx's order tools, `close_run` included, work only on a paper account. On a real-money account Qwyx refuses the sale, so the agent stops the run, sells nothing, and lists each symbol with the exact share count in its handoff, for you to sell in the Qwyx app.
 
+When no strategy template fits an idea, it writes its own strategy with `create_custom_strategy`, reads the draft with `get_custom_strategy_result`, and saves it with `confirm_custom_strategy`. A rule in plain words uses your account's monthly AI allowance. A saved strategy's code never changes, and the agent deploys it with the code its backtest ran.
+
 It reads your risk limits with `get_risk_profile`. It calls `update_risk_profile` only when one of your directions allows it, and then only to raise the volatility limit (volatility_max) to at most 1.5, after a backtest showed that the higher limit helps. A risk limit applies to everything on your account, so it says in its handoff what it changed.
 
 <!-- tools:uses -->
@@ -33,6 +35,9 @@ It reads your risk limits with `get_risk_profile`. It calls `update_risk_profile
 - `refine_strategy`
 - `get_refine_result`
 - `confirm_refine`
+- `create_custom_strategy`
+- `get_custom_strategy_result`
+- `confirm_custom_strategy`
 - `create_stack`
 - `update_stack`
 - `list_stacks`
