@@ -68,11 +68,11 @@ flowchart LR
     linkStyle default color:#E0D3A0
 ```
 
-- **1. TUNE (2017 to 2024):** Tests a grid of parameter variations in one sweep across eight years covering the 2018 sell-off, the 2020 crash, and the 2022 bear market. To advance, the best version must make money with a Sharpe ratio of at least 0.85 (and above SPY's, measured on your own backtest engine), keep maximum drawdown under 20%, and make at least 200 trades. Its neighbors in the grid must also do well (no lone lucky cell), and it must make money in each half of the window. Leveraged and inverse ETFs and hand-picked baskets never count.
+- **1. TUNE (2017 to 2024):** Tests a grid of parameter variations in one sweep across eight years covering the 2018 sell-off, the 2020 crash, and the 2022 bear market. To advance, the best version must make money with a Sharpe ratio of at least 0.85 and at least 0.10 above SPY's (measured on your own backtest engine), keep maximum drawdown under 20%, and make at least 200 trades. Its neighbors in the grid must also do well (no lone lucky cell), and it must make money in each half of the window. Leveraged and inverse ETFs and hand-picked baskets never count.
 - **2. HOLDOUT (2025 to last month):** Gives the single best tuned version one shot on out-of-sample data, to check that the edge kept working. If it fails, the whole grid is closed rather than re-tuned against the holdout window.
 - **3. FORWARD TEST (live prices):** Deploys passing strategies to your connected Qwyx account. After 20 closed trades, win rate must be no more than 15 percentage points below the backtest's, average profit per trade must reach at least half the backtest's, and the run must have made money.
 
-Loss limits sit on top: a run down 10% of its budget is retired and, on a paper account, its own shares are sold, and when all Lab runs together are down past a limit, the agent starts no new run until you say so. The agent's score is the dollars its own runs made; SPY is shown for information only. If nothing passes, nothing runs: the agent never deploys a strategy just to look busy.
+Loss limits sit on top: a run down 10% of its budget is retired and its own shares are sold (on a real-money account, where Qwyx refuses the agent's sales, it tells you each symbol and share count to sell), and when all Lab runs together are down past a limit, the agent starts no new run until you say so. The agent's score is the dollars its own runs made; SPY is shown for information only. If nothing passes, nothing runs: the agent never deploys a strategy just to look busy.
 
 See [docs/method.md](docs/method.md) for the full promotion and retirement rules plus a worked example.
 

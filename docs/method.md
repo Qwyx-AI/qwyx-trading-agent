@@ -4,13 +4,13 @@ An idea can look good on past prices by luck. The agent runs three tests in orde
 
 ## Before any test: SPY on your own engine
 
-The agent backtests buying and holding SPY on **2017 to 2024** and on the HOLDOUT window, on the same backtest engine it uses for every idea. It measures this on your account, and again when Qwyx's engine changes, so each gate compares like with like.
+The agent backtests buying and holding SPY on the TUNE window (by default **2017 to 2024**) and on the HOLDOUT window, on the same backtest engine it uses for every idea. It measures this on your account, and again when Qwyx's engine changes, so each gate compares like with like.
 
 Some ideas never count for a gate: a basket of stocks picked by name (hindsight picks them), leveraged or inverse ETFs (they pass by market timing, not by a swing edge), and buying a fixed list and selling on a timer (that only churns a buy-and-hold position).
 
 ## 1. TUNE: find the best version
 
-The agent tests a grid of versions of one idea on **2017 to 2024**, all in one sweep. It judges the grid as a whole. The best version passes when, over that window:
+The agent tests a grid of versions of one idea on the TUNE window (by default **2017 to 2024**), all in one sweep. It judges the grid as a whole. The best version passes when, over that window:
 
 - it made money,
 - its Sharpe ratio (return for the risk taken) was at least 0.85, and at least 0.10 above SPY's on the same engine,
@@ -19,8 +19,8 @@ The agent tests a grid of versions of one idea on **2017 to 2024**, all in one s
 
 Then two checks that the best version is not luck:
 
-- **Plateau:** the grid has at least 9 distinct versions, and at least a third of all of them had a Sharpe ratio at least SPY's on the same engine, with a worst drop under 25%. One good version among bad ones is luck.
-- **Stability:** the best version made money, with enough trades, in each half of the window (2017 to 2020 and 2021 to 2024).
+- **Plateau:** the grid has at least 9 distinct versions, and at least a third of all of them had a Sharpe ratio at least SPY's on the same engine (and at least 0.75), with a worst drop under 25%. One good version among bad ones is luck.
+- **Stability:** the best version made money, with enough trades, in each half of the window (by default 2017 to 2020 and 2021 to 2024): at least 75 trades in a four-year half.
 
 The agent writes down the best version and these numbers before it looks at any newer data.
 
@@ -28,7 +28,7 @@ The agent writes down the best version and these numbers before it looks at any 
 
 The best version gets exactly **one** test on 2025 to the end of last month. The agent never tunes on this window. If the version fails, the whole grid is done: the agent does not try its siblings on the same data, because enough tries would pass by luck. The next idea must change the rule, not just a number.
 
-The question here is "did the edge keep working", not "did it beat SPY". It passes when it made money, its Sharpe ratio was at least 0.50, its worst drop was under 20%, it made at least 24 trades a year (about 45 over two years), its win rate and dollars per trade held up against TUNE, and it earned at least half of what SPY earned per dollar invested, so market drift alone does not pass.
+The question here is "did the edge keep working", not "did it beat SPY". It passes when it made money, its Sharpe ratio was at least 0.50, its worst drop was under 20%, it made at least 23.5 trades a year (45 over 2025-01-02 to 2026-11-30), its win rate and dollars per trade held up against TUNE, and it earned at least half of what SPY earned per dollar invested, so market drift alone does not pass.
 
 ## 3. The forward test: live prices, going forward
 
@@ -46,7 +46,7 @@ A run that passes is a winner. On Pro, the agent starts a second, larger run of 
 - **Per candidate:** after 20 closed trades, a run down more than 2.5% of its budget is retired.
 - **All runs together:** when all Lab runs, live and stopped, are down 10% of (dollars per run x most runs at once), the agent starts no new run until you write a new direction. It keeps researching.
 
-When it retires a run, it stops the run and sells that run's own shares (see [tools.md](tools.md)), so nothing is left without an exit.
+When it retires a run, it stops the run and sells that run's own shares (see [tools.md](tools.md)), so nothing is left without an exit. Qwyx's order tools work only on a paper account, so on a real-money account Qwyx refuses that sale: the agent then lists each symbol and the exact share count in its handoff, for you to sell in the Qwyx app.
 
 ## Why the score is the runs' own dollars
 

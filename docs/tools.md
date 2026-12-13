@@ -6,7 +6,7 @@ Qwyx gives your agent its tools over MCP, a standard way for AI tools to connect
 
 It reads your account and the market, runs backtests, keeps a research journal, and starts and stops its own runs. Every strategy, stack and run it makes has a name that starts with "Lab: ".
 
-It calls `close_position` for one job only: when it retires a Lab run, it sells that run's own shares, with the exact share count, so a stopped run leaves no shares that nothing manages. It never sells a symbol that another run or your own holdings also have; it lists those in its handoff instead. Qwyx allows this sale on a paper account only. On a real-money account the agent sells nothing and tells you which shares are left.
+It calls `close_position` for one job only: when it retires a Lab run, it sells that run's own shares, with the exact share count, so a stopped run leaves no shares that nothing manages. It never sells a symbol that another run or your own holdings also have; it lists those in its handoff instead. Qwyx's order tools, `close_position` included, work only on a paper account. On a real-money account Qwyx refuses the sale, so the agent sells nothing and lists each symbol with the exact share count in its handoff, for you to sell in the Qwyx app.
 
 <!-- tools:uses -->
 - `get_market_calendar`
