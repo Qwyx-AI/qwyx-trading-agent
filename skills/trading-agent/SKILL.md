@@ -3,7 +3,7 @@ name: trading-agent
 description: The Qwyx Trading Agent's scheduled session - research swing-trading strategies with backtests, run the ones that pass on the trader's Qwyx account, retire the ones that fail or lose too much, and leave a handoff note. Use it when a scheduled job says "Follow the trading-agent skill".
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Qwyx Trading Agent: one session

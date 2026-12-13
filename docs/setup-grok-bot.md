@@ -15,4 +15,4 @@ Then paste the setup line, as in step 2 of the [README](../README.md#set-up-in-t
 
 ## 2. Schedule
 
-Ask Grok Bot in plain words, for example: "Every day at 8:00 AM, 12:00 PM and 2:00 PM Eastern, follow the trading-agent skill at https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.2.0/skills/trading-agent/SKILL.md." Grok Bot uses the time zone in its settings.
+Ask Grok Bot in plain words, for example: "Every day at 8:00 AM, 12:00 PM and 2:00 PM Eastern, follow the trading-agent skill at https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.3.0/skills/trading-agent/SKILL.md." Grok Bot uses the time zone in its settings.

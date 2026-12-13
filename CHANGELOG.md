@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.3.0 - 2026-12-13
 
 Requires the Qwyx release of 2026-12-13 or later.
 
