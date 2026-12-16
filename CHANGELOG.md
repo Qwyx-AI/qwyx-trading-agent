@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.1 - 2026-12-16
+
+Requires Qwyx with `trials_since` on backtests.
+
+- A test count that starts with the written test plan. The deflated Sharpe ratio counted every old test of the same template, so on a busy template no new result could reach the bar. The agent now records the day its written test plan started in a "Test plan start:" note, before any test, and passes it as `trials_since` with every `run_backtest`, `run_screen_backtest` and `run_backtest_sweep`. It judges by scoped_deflated_sharpe, which counts every test of any strategy since that day on the current engine, and writes deflated_sharpe, over every test of the same template, next to it. It never moves the date later or picks it after seeing results; only the trader's direction can set another date.
+
 ## v0.5.0 - 2026-12-15
 
 Requires Qwyx with matched-benchmark results, decision experiments and filing text (released 2026-12-15).

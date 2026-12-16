@@ -25,6 +25,8 @@ Every extra version tried lowers the deflated value of the next one. So the agen
 
 It never adds a version or changes a number after it has seen a result. A changed number is a new hypothesis, and it counts as another test.
 
+Qwyx's count also holds every old test of the same template, from long before the agent's written test plan, and a busy template can hold so many that no new result reaches the bar. So the agent records the day its written test plan started, before it runs a test, and passes that date as `trials_since` with every backtest. Each result then also reports a scoped count and a scoped deflated Sharpe ratio: the same figure, counted over every test the account has run of any strategy since that day on the current backtest engine. The agent judges by the scoped figure. A later date counts fewer tests and usually gives a higher figure, so the agent never moves the date later and never picks it after seeing results; only your direction can set another date. The two figures count different tests (this strategy's, against every strategy's since the plan started), so neither is always the lower one, and the agent writes both down.
+
 ## Which ideas it tests
 
 The agent works through these families of published rules, in this order:
@@ -45,7 +47,7 @@ When no rule above fits an idea, the agent can write its own strategy, in plain 
 The agent backtests the hypothesis's versions and its control on the TUNE window (by default **2017 to 2024**, with the 2018 sell-off, the 2020 crash and the 2022 bear market). A version passes when, over that window:
 
 - it made money, and more than the matched mix;
-- its deflated Sharpe ratio is at least 0.95;
+- its deflated Sharpe ratio, counted since the test plan started, is at least 0.95;
 - its worst drop was no deeper than the matched mix's, and under 25%;
 - it made money in each half of the window, and in more than half of the years;
 - it made enough trades of its own (sales that only fund an entry or rebalance a weight do not count): 25 a year for a swing rule, or 30 over the window for the trend and rotation rules, which trade a few times a year by design;
