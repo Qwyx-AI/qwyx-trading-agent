@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.5.0 - 2026-12-15
+
+Requires Qwyx with matched-benchmark results, decision experiments and filing text (released 2026-12-15).
+
+- A new way to judge a backtest. The agent compares each strategy with a matched mix of SPY and T-bills at the strategy's own average market exposure (beats_matched_usd), not with a fully invested index, and pays idle cash a T-bill return in every backtest (`cash_yield`). It reads the deflated Sharpe ratio, which allows for every test the account has run, and treats a value near one half or lower as luck. The TUNE gate now asks for a result above the matched mix, a deflated Sharpe ratio of at least 0.95, a worst drop no deeper than the mix's, profit in each half and in most years, and a win over a named control. The plateau check and the separate half-window backtests are gone.
+- Written hypotheses instead of grids. Each test is one idea with published, fixed settings, a control and at most two variants, written before any result. HOLDOUT is a veto, never a second optimizer. The forward test says plainly that tens of trades cannot show skill, and a winner is never called proven.
+- New research families: each fund against its own 200-day average with a T-bill fund for the idle budget (optionally sized by volatility and re-weighted), rotation on a fixed fund list (`symbols`, `skip_days`), stock momentum that skips the last month among the largest stocks (`market_cap_top_n`, `max_volatility`, a composite rank), the earnings reaction bought at the next open on a daily screen (`earnings_return_min_pct`, `earnings_gap_min_pct`, `enter_at_rebalance_open`), and dip buying only while market volatility is high, with the opposite gate as the control. The SUE-only earnings-drift grid is retired. A 200-day average now works through the trend filter.
+- Decision experiments: the agent can test whether its reading of past news (`get_market_news` with `start` and `end`) and SEC filings (`get_filing_text`, `get_filing_changes`) improves a fixed rule's trades, recording each PASS or VETO before the outcome as a shadow trade (`create_decision_experiment`, `record_agent_decision`, `get_decision_experiment`, `list_decision_experiments`, `close_decision_experiment`). It never tests a model on dates before its training cutoff.
+- Execution and risk settings: limit orders with a time limit, a spread filter and a position cap by trading volume, a per-stock cost model for backtests (`spread_model`) and the measured cost of live fills; selling at the close, daily picks for a run (`set_run_picks`), a hedge in a 1x inverse index fund with beta and exposure (`get_risk_status`), and buying volatile stocks smaller as a risk what-if (`volatility_action`). Selling at the close, limit orders, the hedge, band trims and daily screen binding are not yet confirmed with the broker: the agent tries each on a small run first, reads the orders back and reports any difference, and never calls them proven.
+- Results from older backtest engines are not comparable with engine 19 results: the agent reruns before it judges.
+
 ## v0.4.0 - 2026-12-13
 
 Requires Qwyx with custom strategies and earnings screens (released 2026-12-13).
