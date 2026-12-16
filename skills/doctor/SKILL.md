@@ -3,7 +3,7 @@ name: doctor
 description: Check that the Qwyx Trading Agent can run safely - the Qwyx connection, the tools it needs, the account, and settings that fit the plan. Run it at setup and at the start of every scheduled session. Stops at the first failed check and says how to fix it.
 license: MIT
 metadata:
-  version: "0.5.1"
+  version: "0.5.2"
 ---
 
 # Doctor
