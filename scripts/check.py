@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 PACKAGE = "qwyx-trading-agent"
 REPO_URL = "https://github.com/Qwyx-AI/qwyx-trading-agent"
 MCP_URL = "https://api.qwyx.ai/mcp/"
@@ -38,12 +38,14 @@ NEVER_CALL: tuple[str, ...] = (
 USES: tuple[str, ...] = (
     "get_market_calendar", "get_research_journal", "find_prior_experiments", "add_research_note",
     "set_experiment_status", "search_research_notes", "get_positions", "list_orders", "list_runs",
-    "list_strategies", "get_performance", "run_backtest", "run_screen_backtest", "get_screen_backtest_result",
-    "create_strategy", "refine_strategy", "get_refine_result", "confirm_refine",
+    "list_strategies", "get_performance", "get_risk_status", "run_backtest", "run_screen_backtest",
+    "get_screen_backtest_result", "create_strategy", "refine_strategy", "get_refine_result", "confirm_refine",
     "create_custom_strategy", "get_custom_strategy_result", "confirm_custom_strategy", "create_stack",
-    "update_stack", "list_stacks", "create_run", "update_run_status",
+    "update_stack", "list_stacks", "create_run", "update_run_status", "set_run_picks",
     "run_backtest_sweep", "get_backtest_sweep_result", "get_screen_picks", "get_market_clock", "close_run",
-    "get_risk_profile", "update_risk_profile",
+    "get_risk_profile", "update_risk_profile", "get_market_news", "get_filing_text", "get_filing_changes",
+    "create_decision_experiment", "record_agent_decision", "get_decision_experiment",
+    "list_decision_experiments", "close_decision_experiment",
 ) + REQUIRED_TOOLS + ("save_agent_settings",)
 
 # The tools a scheduled session checks for at its start (the trading-agent
@@ -81,9 +83,10 @@ def forbidden_patterns(path: Path = PRIVATE_PATTERNS) -> list[tuple[str, str]]:
 
 BANNED_TRADER_WORDS: tuple[str, ...] = ("desk", "receipt", "for me")
 
-# The news-check forward runs are retired: news is tested as a screen criterion.
+# The news-check forward runs are retired: news is tested as a screen criterion
+# and as a decision experiment.
 RETIRED_NEWS_RUNS: tuple[str, ...] = ("News Catalyst", "Catalyst Control", "Catalyst Hold10", "news-check",
-                                      "news check", "get_market_news")
+                                      "news check")
 
 MANIFESTS: tuple[str, ...] = (
     ".claude-plugin/plugin.json",

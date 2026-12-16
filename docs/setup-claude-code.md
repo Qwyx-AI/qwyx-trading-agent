@@ -26,6 +26,6 @@ Claude Code runs scheduled jobs as **routines** in the cloud, so your computer c
 3. Set the schedule to your wake times. In UTC, the default is `0 13,17,19 * * *`.
 4. Set the routine's prompt to exactly:
 
-   > Follow the trading-agent skill at https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.4.0/skills/trading-agent/SKILL.md.
+   > Follow the trading-agent skill at https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.5.0/skills/trading-agent/SKILL.md.
 
 Routines need a paid Claude plan.
