@@ -14,7 +14,7 @@ Results from an older version of Qwyx's backtest engine are not comparable with 
 
 ## Count every test
 
-If you test enough versions of a rule with no edge, one of them will look good. Qwyx counts every backtest the account has run of the same strategy family, and reports a deflated Sharpe ratio (Bailey and Lopez de Prado): the chance that the strategy's true return for its risk is above zero once all those tries are allowed for. Near one half or lower, a result cannot be told apart from luck. The usual bar is 0.95.
+If you test enough versions of a rule with no edge, one of them will look good. Qwyx counts every backtest the account has run of the same strategy (the same template or the same custom code, whatever its settings), and reports a deflated Sharpe ratio (Bailey and Lopez de Prado): the chance that the strategy's true return for its risk is above zero once all those tries are allowed for. Near one half or lower, a result cannot be told apart from luck. The usual bar is 0.95.
 
 Every extra version tried lowers the deflated value of the next one. So the agent does not search grids of settings. It tests a few written hypotheses, each with:
 
@@ -29,14 +29,14 @@ It never adds a version or changes a number after it has seen a result. A change
 
 The agent works through these families of published rules, in this order:
 
-- **Trend:** hold each fund in a list across asset classes only while it is above its own 200-day average, and hold a T-bill fund otherwise. Its main published benefit is a smaller worst drop; in a rising market it often makes less than holding the funds. The control holds the same funds with no filter. A variant sizes calm funds larger than volatile ones and trims positions back to their weight each month.
+- **Trend:** hold each fund in a list across asset classes only while it is above its own 200-day average, and hold a T-bill fund otherwise. Its main published benefit is a smaller worst drop; in a rising market it often makes less than holding the funds. The control holds the same funds with no filter. A variant sizes calm funds larger than volatile ones and brings a position that drifts far from its weight back to it, checked each month.
 - **Rotation:** each month, hold the 3 funds of a fixed list that rose most over the past months. The control holds the whole list.
-- **Stock momentum:** among the 500 largest stocks, hold the 25 that rose most over the past year, leaving out the last month, which tends to reverse. A variant ranks by momentum, profitability and low volatility together. The control holds the 25 largest stocks. Its worst drops are as deep as the market's.
-- **Earnings reaction:** buy the stocks whose price reacted most strongly to an earnings report, at the next open, and hold them for a fixed time. Published work finds the drift after a report in the price reaction more than in the year-over-year earnings surprise. The control buys every report, whatever the reaction.
+- **Stock momentum:** among the 500 largest stocks that trade enough, hold the 25 that rose most over the past year, leaving out the last month, which tends to reverse. A variant ranks by momentum, profitability and low volatility together. The control holds the 25 largest stocks. Its worst drops are as deep as the market's.
+- **Earnings reaction:** buy the stocks whose price reacted most strongly to an earnings report, at the next open, and hold them for a fixed time. Some published studies find the drift after a report in the price reaction more than in the year-over-year earnings surprise. The control buys every report, whatever the reaction.
 - **Dips while volatility is high:** buy short-term losers only while the market's own volatility is high, when forced sellers pay most. The control is the same rule only while volatility is low.
 - **The agent's own judgment:** see "Testing the agent's judgment" below.
 
-Some ideas never count: a basket of stocks picked by name (hindsight picks them), leveraged or inverse funds as the strategy's own holdings (they pass by market timing, not by a swing edge), and buying a fixed list and selling on a timer (that only churns a buy-and-hold position). Sweeps of indicator rules over many settings are not tested: published work finds no edge in them once the number of rules tried is allowed for.
+Some ideas never count: a basket of stocks picked by name (hindsight picks them), leveraged or inverse funds as the strategy's own holdings (they pass by market timing, not by a swing edge), and buying a fixed list and selling on a timer (that only churns a buy-and-hold position). Sweeps of indicator rules over many settings are not tested: large published tests found little evidence of an edge in them once the number of rules tried was allowed for.
 
 When no rule above fits an idea, the agent can write its own strategy, in plain words or as code, and test it the same way as a written hypothesis. A custom rule sees only daily prices and volume, so earnings and news go in the screen. A saved strategy's code never changes: a live run records the exact code it trades, and a run whose code changed stops trading and is retired. Writing a rule in plain words uses your account's monthly AI allowance; when it is used up, the agent tries again the next session.
 
@@ -48,7 +48,7 @@ The agent backtests the hypothesis's versions and its control on the TUNE window
 - its deflated Sharpe ratio is at least 0.95;
 - its worst drop was no deeper than the matched mix's, and under 25%;
 - it made money in each half of the window, and in more than half of the years;
-- it made enough trades: 25 a year for a swing rule, or 30 over the window for the trend and rotation rules, which trade a few times a year by design;
+- it made enough trades of its own (sales that only fund an entry or rebalance a weight do not count): 25 a year for a swing rule, or 30 over the window for the trend and rotation rules, which trade a few times a year by design;
 - it made more above the matched mix than its control did.
 
 The agent writes down the best passing version and these numbers before it looks at any newer data.

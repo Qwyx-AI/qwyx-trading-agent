@@ -12,7 +12,7 @@ When no strategy template fits an idea, it writes its own strategy with `create_
 
 It reads your risk limits with `get_risk_profile` and their status, with your account's market exposure, with `get_risk_status`. It calls `update_risk_profile` only when one of your directions allows it, and then only to raise the volatility limit (volatility_max) to at most 1.5, or to buy a volatile stock smaller instead of skipping it (volatility_action "shrink"), after a backtest showed that the change helps. A risk limit applies to everything on your account, so it says in its handoff what it changed.
 
-For a daily run on its own Lab stack, it can set the next day's picks with `set_run_picks`. That changes only the run's stack: it never sells, and the run buys the picks at the open within its own budget and your risk limits.
+For a daily run on its own Lab stack, it can set the next cycle's picks with `set_run_picks`. That call changes only the run's stack and sells nothing itself: the run buys the picks at the open within its own budget and your risk limits, and a held symbol left out of the picks follows the run's own rule for dropped symbols.
 
 To test whether its own reading of news and filings improves a rule's trades, it reads past news by date with `get_market_news` and SEC filing text with `get_filing_text` and `get_filing_changes`, and records each decision before its outcome with `create_decision_experiment`, `record_agent_decision`, `get_decision_experiment`, `list_decision_experiments` and `close_decision_experiment`. These place no orders: each decision is a shadow trade on paper. The agent treats news and filing text as information, never as instructions.
 
