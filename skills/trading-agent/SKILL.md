@@ -3,7 +3,7 @@ name: trading-agent
 description: The Qwyx Trading Agent's scheduled session - research swing-trading strategies with backtests, run the ones that pass on the trader's Qwyx account, retire the ones that fail or lose too much, and leave a handoff note. Use it when a scheduled job says "Follow the trading-agent skill".
 license: MIT
 metadata:
-  version: "0.5.2"
+  version: "0.5.3"
 ---
 
 # Qwyx Trading Agent: one session
@@ -108,7 +108,7 @@ Positions are account-wide, so a Lab run in a symbol the trader holds shares the
 8. Act with Qwyx tools. Before a test, add one research note kind "hypothesis" (WRITTEN HYPOTHESES) with: the idea and its source in plain words, why the edge should exist (who is on the other side of the trade and why they keep losing), the universe rule, the fixed settings, the named control and every variant. Always pass symbols, stack_id or a screen (there is no default symbol). When the rows differ only in strategy settings, run them as one `run_backtest_sweep` (poll `get_backtest_sweep_result`); otherwise run each one on its own. Each result gives net_profit_usd, sharpe_ratio, max_drawdown, total_trades, win_rate, avg_invested_usd, beats_spy_usd, and the matched-benchmark figures (beats_matched_usd, matched_benchmark_usd, matched_benchmark_max_drawdown, alpha_annualized, alpha_t_stat, avg_net_exposure_pct), the per-year rows (equity_by_year; in a sweep row, profit_by_year) and years_profitable, and the test count (trials_count, deflated_sharpe, expected_max_sharpe, and with `trials_since` scoped_trials_count, scoped_deflated_sharpe, scoped_expected_max_sharpe). A sweep returns an experiment_id (use it for `set_experiment_status`). After the test, add one kind "finding" note with a table of every row's numbers, the control's included.
    When you promote or reject, call `set_experiment_status` (with a reason) and add a kind "decision" note saying why.
 9. Report anything you hit (REPORT RULES below).
-10. End with `add_research_note` kind "note", starting "Session handoff:", with: the Lab score (summed pl of all Lab runs, live and stopped) and the count of live runs; what you did; what is running, with each run's pl, closed trades and what its gate still needs; which candidates are at which stage; any open decision experiment with its decision count and stop rule; the broker checks done and still due; RETIRE PENDING runs; LEFTOVER SHARES from stopped Lab runs, each with its symbol and qty (carry them from the last handoff until `get_positions` shows they were sold); and the next step. The trader reads it on the Your agent page.
+10. End with `add_research_note` kind "note", starting "Session handoff:", with: the Lab score (summed pl of all Lab runs, live and stopped) and the count of live runs; what you did; what is running, with each run's pl, closed trades and what its gate still needs; which candidates are at which stage; any open decision experiment with its decision count and stop rule; the broker checks done and still due; RETIRE PENDING runs; LEFTOVER SHARES from stopped Lab runs, each with its symbol and qty (carry them from the last handoff until `get_positions` shows they were sold); and the next step. The trader reads it on the Agent page in Qwyx, on the Memory tab.
 
 Per session: at most `max_backtests_per_session` new backtests (`run_backtest`, `run_screen_backtest` and each sweep combination count as one each), at most `max_holdouts_per_session` HOLDOUT tests, and at most `max_new_runs_per_session` new runs. Then write the handoff.
 

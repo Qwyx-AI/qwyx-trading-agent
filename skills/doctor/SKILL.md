@@ -3,7 +3,7 @@ name: doctor
 description: Check that the Qwyx Trading Agent can run safely - the Qwyx connection, the tools it needs, the account, and settings that fit the plan. Run it at setup and at the start of every scheduled session. Stops at the first failed check and says how to fix it.
 license: MIT
 metadata:
-  version: "0.5.2"
+  version: "0.5.3"
 ---
 
 # Doctor
@@ -60,7 +60,7 @@ Compare the settings with `get_plan`.
 - On Free (`plan` is "free"): `max_runs` is 1 and `news_track` is false.
 - On Pro: `max_runs` is at least 1.
 - Fails otherwise.
-- Fix: "Your settings ask for more than your plan allows. Change them on the Memory page in Qwyx (Directions tab), or upgrade to Pro." Give the `upgrade_url` from `get_plan`.
+- Fix: "Your settings ask for more than your plan allows. Change them on the Agent page in Qwyx (Directions & Settings tab), or upgrade to Pro." Give the `upgrade_url` from `get_plan`.
 
 A plan change never stops a running Lab run. The next session uses the mode of the plan that `get_plan` returns then.
 
@@ -70,7 +70,7 @@ The agent deploys and refreshes runs in the first session of a trading day, befo
 
 - Fails when the earliest time in `wake_times_et` is later than 09:00 ET.
 - If your tool schedules in UTC, check the schedule too: its first wake must be at or before 13:00 UTC. That is 8:00 AM ET in winter and 9:00 AM ET in summer, so it passes all year.
-- Fix: "Move your first wake time to 9:00 AM ET or earlier, on the Memory page in Qwyx, and in your tool's schedule."
+- Fix: "Move your first wake time to 9:00 AM ET or earlier, on the Agent page in Qwyx (Directions & Settings tab), and in your tool's schedule."
 
 ## 7. Tools that change money are off
 

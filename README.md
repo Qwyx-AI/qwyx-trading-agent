@@ -80,7 +80,7 @@ See [docs/method.md](docs/method.md) for the full promotion and retirement rules
 
 ## What a session handoff looks like
 
-At the end of every scheduled run, the agent posts a concise handoff note to the **Your agent** page in Qwyx so you can see what it tested, what passed, and what its runs made in dollars. Example (sample numbers):
+At the end of every scheduled run, the agent posts a concise handoff note to the **Agent** page in Qwyx (Memory tab) so you can see what it tested, what passed, and what its runs made in dollars. Example (sample numbers):
 
 > **Session handoff:** Lab score: +$190 over 2 live runs (+$310 and -$120). Tested a written trend hypothesis on 6 funds against its control. The main version made $52,000 on $100,000 over TUNE, $14,000 more than its matched mix of SPY and T-bills, with a deflated Sharpe ratio of 0.96 and a worst drop of 11% (the mix's: 16%) over 64 trades; the control beat its mix by $3,000. It gets its HOLDOUT check next session. Nothing retired today.
 
@@ -91,12 +91,12 @@ Requires a Qwyx account ([join the waitlist](https://qwyx.ai/?utm_source=github&
 Requires Qwyx with matched-benchmark results, decision experiments and filing text (released 2026-12-15). Each session checks that your Qwyx connection has every tool the agent needs, and stops if one is missing. See the [changelog](CHANGELOG.md).
 
 1. **Connect your client to Qwyx:** Follow the setup guide for [Claude Code](docs/setup-claude-code.md), [Codex](docs/setup-codex.md), [Cursor](docs/setup-cursor.md), [Gemini CLI](docs/setup-gemini-cli.md), or [Grok Bot](docs/setup-grok-bot.md).
-2. **Paste the setup prompt:** In Qwyx, open **Your agent**, click **Copy setup line**, and paste it into your client. The prompt reads: Set up the [**Qwyx Trading Agent**](https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.5.2/skills/bootstrap/SKILL.md).
+2. **Paste the setup prompt:** In Qwyx, open **Agent**, find **Run on a schedule** on the Connection tab, click **Copy line**, and paste it into your client. The prompt reads: Set up the [**Qwyx Trading Agent**](https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.5.3/skills/bootstrap/SKILL.md).
 3. **Set your limits:** Answer a few quick questions (such as dollar allocation per run and schedule). The agent saves your preferences in Qwyx, schedules itself, and tells you when the first research session starts.
 
 ## Steering and control
 
-- **Direct its research:** Drop a plain-text direction on the **Your agent** page in Qwyx (for example, "Test only sector ETFs this week"). The agent reads open directions at the start of every session and prioritizes them ahead of its own queue.
+- **Direct its research:** Drop a plain-text direction on the **Agent** page in Qwyx, under **Directions & Settings** (for example, "Test only sector ETFs this week"). The agent reads open directions at the start of every session and prioritizes them ahead of its own queue.
 - **Adjust limits anytime:** Update settings on the **Memory** page in Qwyx under **Directions**. Qwyx validates every value against your plan and account.
 - **Pause or stop cleanly:** Turn off the schedule in your AI client to stop future sessions. To halt live runs as well, pause or stop any runs prefixed with `Lab: ` on the **Runs** page.
 - **Least-privilege MCP tools:** Disable any MCP tools the agent does not need; [docs/tools.md](docs/tools.md) lists the exact allowlist and denylist.
