@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.3 - 2026-12-17
+
+Requires Qwyx with the Agent page (released 2026-12-17).
+
+- New page names. Qwyx now has one Agent page with three tabs: Connection, Memory, and Directions & Settings. It replaces the Your agent page, the Memory page and the MCP settings page. The skills, the README and the Grok Bot setup steps name the new page and tabs. Old links to the earlier pages still open the right tab.
+
 ## v0.5.2 - 2026-12-16
 
 Requires Qwyx with the paper-account exit at the close (released 2026-12-16).

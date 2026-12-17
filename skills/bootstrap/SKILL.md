@@ -3,7 +3,7 @@ name: bootstrap
 description: Set up the Qwyx Trading Agent in this AI tool - check the Qwyx connection, ask the trader a few questions, save the settings in Qwyx, and schedule the agent. Use it when the trader says "Set up the Qwyx Trading Agent".
 license: MIT
 metadata:
-  version: "0.5.2"
+  version: "0.5.3"
 ---
 
 # Set up the Qwyx Trading Agent
@@ -64,13 +64,13 @@ Qwyx checks `run_usd` (and `winner_run_usd` on Pro) against the account and refu
 
 Call `save_agent_settings` with every value above except `period`. If Qwyx refuses a value, tell the trader why in one sentence, ask again for that value, and save again.
 
-Then say: "Steer your agent any time: write a direction on the Your agent page or the Memory page in Qwyx. It reads them at the start of each session."
+Then say: "Steer your agent any time: write a direction on the Agent page in Qwyx, under Directions & Settings. It reads them at the start of each session."
 
 ## 5. Schedule
 
 Set up a job in this tool that wakes the agent at each time in `wake_times_et`, every day. The job's prompt is exactly:
 
-"Follow the trading-agent skill at https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.5.2/skills/trading-agent/SKILL.md."
+"Follow the trading-agent skill at https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.5.3/skills/trading-agent/SKILL.md."
 
 The schedule steps for each tool are in its setup page (docs/setup-<tool>.md). If the tool schedules in UTC, use `0 13,17,19 * * *`: that is 8:00 AM, 12:00 PM and 2:00 PM ET in winter and one hour later in summer.
 
@@ -89,6 +89,6 @@ Then short lines with what you set up:
 - Plan: Free or Pro
 - Dollars per run
 - Wake times, in ET
-- Where to steer it: the Your agent page in Qwyx
+- Where to steer it: the Agent page in Qwyx, under Directions & Settings
 
 Do not add anything else.
