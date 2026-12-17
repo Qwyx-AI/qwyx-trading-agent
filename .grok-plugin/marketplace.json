@@ -12,7 +12,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/Qwyx-AI/qwyx-trading-agent.git",
-        "ref": "v0.5.3"
+        "ref": "v0.6.0"
       },
       "homepage": "https://github.com/Qwyx-AI/qwyx-trading-agent",
       "keywords": [
@@ -26,7 +26,7 @@
         "codex",
         "grok"
       ],
-      "version": "0.5.3",
+      "version": "0.6.0",
       "author": {
         "name": "Qwyx"
       },

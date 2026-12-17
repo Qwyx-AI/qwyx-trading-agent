@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.6.0 - 2026-12-17
+
+Requires Qwyx with short selling in backtests (backtest engine 20).
+
+- Short selling in backtests. A strategy with allow_short can sell short in `run_backtest`, `run_screen_backtest` and `run_backtest_sweep`, and a screen with `short_picks` sells the bottom of its ranking short. The skill's new Short side section covers when the agent may test it (a written hypothesis with a published source), three families (long-short ranks on a stock screen, short sales after weak earnings reactions, and pairs in the agent's own code), the settings it uses, and how it judges a result: a book as short as it is long is compared with a mix that is nearly all T-bills, so the agent also writes beta and alpha, counts short trades as trades, and says when the account's limits blocked most shorts. Qwyx runs do not sell short, so the agent never starts a run with allow_short, and a passing short hypothesis stays research.
+- The borrow fee stays at Qwyx's default of 1% a year. The agent never sets `borrow_fee_pct` to 0, and every short result says that the shortable rule is a stand-in: Qwyx has no history of which stocks could be borrowed.
+- The scoped test count (`trials_since`) now counts tests on every backtest engine version, so a new engine no longer starts it again from zero. The skill and the method page say so.
+- Results from older backtest engines are not comparable with engine 20 results: the agent reruns before it judges.
+
 ## v0.5.3 - 2026-12-17
 
 Requires Qwyx with the Agent page (released 2026-12-17).
@@ -10,7 +19,7 @@ Requires Qwyx with the Agent page (released 2026-12-17).
 
 Requires Qwyx with the paper-account exit at the close (released 2026-12-16).
 
-- Selling at the close on a paper account. Alpaca's paper trading accepts market-on-close orders and does not fill them, so a paper run with `exit_at_close_sessions` used to sell at the next open. Qwyx now sells a paper run's shares with a market order in the session's last minutes; a real-money run still sends a market-on-close order. The skill describes both, and its broker check tells the agent which order to expect on each kind of account. A paper exit fills a few minutes before the close, so it can differ a little from the close price the backtest uses.
+- Selling at the close on a paper account. Alpaca's paper trading accepts market-on-close orders and does not fill them, so a paper run with exit_at_close_sessions used to sell at the next open. Qwyx now sells a paper run's shares with a market order in the session's last minutes; a real-money run still sends a market-on-close order. The skill describes both, and its broker check tells the agent which order to expect on each kind of account. A paper exit fills a few minutes before the close, so it can differ a little from the close price the backtest uses.
 
 ## v0.5.1 - 2026-12-16
 

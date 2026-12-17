@@ -25,6 +25,6 @@ Then paste the setup line, as in step 2 of the [README](../README.md#set-up-in-t
 
 Cursor **Automations** run cloud agents on a schedule (cron). Create one at your wake times, with no repository, and this prompt:
 
-> Follow the trading-agent skill at https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.5.3/skills/trading-agent/SKILL.md.
+> Follow the trading-agent skill at https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.6.0/skills/trading-agent/SKILL.md.
 
 Automations are billed as cloud agent use. The agent needs your Qwyx connection in the automation. If the automation cannot reach it, start a session yourself at each wake time by pasting the prompt above in a Cursor agent chat.
