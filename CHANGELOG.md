@@ -19,7 +19,7 @@ Requires Qwyx with the Agent page (released 2026-12-17).
 
 Requires Qwyx with the paper-account exit at the close (released 2026-12-16).
 
-- Selling at the close on a paper account. Alpaca's paper trading accepts market-on-close orders and does not fill them, so a paper run with `exit_at_close_sessions` used to sell at the next open. Qwyx now sells a paper run's shares with a market order in the session's last minutes; a real-money run still sends a market-on-close order. The skill describes both, and its broker check tells the agent which order to expect on each kind of account. A paper exit fills a few minutes before the close, so it can differ a little from the close price the backtest uses.
+- Selling at the close on a paper account. Alpaca's paper trading accepts market-on-close orders and does not fill them, so a paper run with exit_at_close_sessions used to sell at the next open. Qwyx now sells a paper run's shares with a market order in the session's last minutes; a real-money run still sends a market-on-close order. The skill describes both, and its broker check tells the agent which order to expect on each kind of account. A paper exit fills a few minutes before the close, so it can differ a little from the close price the backtest uses.
 
 ## v0.5.1 - 2026-12-16
 
