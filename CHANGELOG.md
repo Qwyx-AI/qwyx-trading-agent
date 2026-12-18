@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.7.0 - 2026-12-17
+
+Requires Qwyx with short selling in runs and options structure backtests.
+
+- The short side in runs. A run sells short only when Qwyx has turned on short selling in runs, and it needs a paper account for now. While it is off, `create_run` refuses a strategy with allow_short. The skill's new Short runs part says what the agent does then: on a paper account it calls `create_run` once, and when Qwyx refuses, it writes the refusal in the handoff and keeps the candidate as a backtest result. It tries again once a month. It never turns allow_short off or deploys the long side alone in its place. On a real-money account it does not try.
+- When Qwyx accepts a short run, the skill describes it: a budget of its own, short picks through `short_picks` in `create_run`'s `screen_binding` or `short_symbols` in `set_run_picks`, the checks Qwyx makes before each short sale, the stop buy on every short (exit_reason short_stop), covers capped at the run's own short shares, and no two runs on opposite sides of one stock. A run's P&L does not include borrow fees, while its backtest charged 1% a year. The agent reports a short run's long and short dollars apart and never gives only their net. Short sales in runs are a new broker check.
+- Options structure backtests. `run_backtest` takes `structure` (a cash-secured put, a covered call or the wheel on SPY, QQQ or IWM) and `structure_enters_always`, and `find_prior_experiments` takes the same two. The skill's new Options structures section covers the settings, the calls Qwyx refuses with a structure, and the estimated spreads and fees. The options history starts in February 2024, so a structure result cannot pass the stage gates. The agent describes what happened in dollars against holding the underlying, and never calls a structure result an edge. Runs cannot trade structures.
+
 ## v0.6.0 - 2026-12-17
 
 Requires Qwyx with short selling in backtests (backtest engine 20).
