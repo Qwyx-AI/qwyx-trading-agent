@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 PACKAGE = "qwyx-trading-agent"
 REPO_URL = "https://github.com/Qwyx-AI/qwyx-trading-agent"
 MCP_URL = "https://api.qwyx.ai/mcp/"
