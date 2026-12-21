@@ -88,10 +88,10 @@ At the end of every scheduled run, the agent posts a concise handoff note to the
 
 Requires a Qwyx account ([join the waitlist](https://qwyx.ai/?utm_source=github&utm_medium=readme&utm_campaign=trading-agent)) and an MCP-compatible AI client.
 
-Requires Qwyx with short selling in runs and options structure backtests. Each session checks that your Qwyx connection has every tool the agent needs, and stops if one is missing. See the [changelog](CHANGELOG.md).
+Requires Qwyx with earnings maximums in screens, options research tools and options structure sweeps. Each session checks that your Qwyx connection has every tool the agent needs, and stops if one is missing. See the [changelog](CHANGELOG.md).
 
 1. **Connect your client to Qwyx:** Follow the setup guide for [Claude Code](docs/setup-claude-code.md), [Codex](docs/setup-codex.md), [Cursor](docs/setup-cursor.md), [Gemini CLI](docs/setup-gemini-cli.md), or [Grok Bot](docs/setup-grok-bot.md).
-2. **Paste the setup prompt:** In Qwyx, open **Agent**, find **Run on a schedule** on the Connection tab, click **Copy line**, and paste it into your client. The prompt reads: Set up the [**Qwyx Trading Agent**](https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.7.0/skills/bootstrap/SKILL.md).
+2. **Paste the setup prompt:** In Qwyx, open **Agent**, find **Run on a schedule** on the Connection tab, click **Copy line**, and paste it into your client. The prompt reads: Set up the [**Qwyx Trading Agent**](https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.8.0/skills/bootstrap/SKILL.md).
 3. **Set your limits:** Answer a few quick questions (such as dollar allocation per run and schedule). The agent saves your preferences in Qwyx, schedules itself, and tells you when the first research session starts.
 
 ## Steering and control
