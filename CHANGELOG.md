@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.9.0 - 2026-12-21
+
+Requires Qwyx with credit spreads, iron condors and long options in options structure backtests.
+
+- Five more options structure kinds in backtests, sweeps and `analyze_option_structure`. `structure` now takes `kind` "put_credit_spread", "call_credit_spread", "iron_condor", "long_call" and "long_put" on SPY, QQQ or IWM, monthly expiries only, defined risk only (naked short options stay refused). New `structure` fields: `wing_width` (default 5 dollars) or `wing_strikes` for credit spreads and iron condors, `max_loss_pct` inside `structure` to size contracts as floor(budget / maximum loss of one), and `stop_loss_pct` for long_call and long_put (`stop_loss_multiple` stays for credit structures). `list_strategies` now returns eight structure_presets: cash_secured_put, covered_call_overlay, wheel, put_credit_spread, call_credit_spread, iron_condor, long_call and long_put.
+- Structure sweeps and `analyze_option_structure`. `run_backtest_sweep`'s `grid` now also takes `wing_width`, `wing_strikes` and `stop_loss_pct`, still restricted to at most the two variants written in the hypothesis note so sweeps never turn into a search. `analyze_option_structure` adds legs (each leg with side, price and fill as its modeled fill), width, debit_per_share, debit_usd, collateral ($0.00 for long options because the debit leaves cash at entry), max_loss_usd, breakevens and payoff_at_expiry.
+- Options economics and honesty rules. Each leg fills at its own daily bar close with its own half-spread and $0.10 per contract fee, so a spread pays the half-spread on every leg. With `cash_yield` true, the maximum loss held in cash behind a credit spread or iron condor and any idle cash earn BIL's daily return, while a long option's debit leaves cash at entry so only the remaining idle cash earns BIL's return; cash_interest_usd is never presented as option income. Credit spreads, iron condors and long options require `assignment_policy` "avoid" (`close_at_dte` 1 by default), and any structure still open at expiry settles each leg in cash at intrinsic value, which understates pin and early-assignment risk. Credit spreads and iron condors take losses in a few large steps and are never presented as income or an edge. Finding notes add largest_structure_loss_usd, largest_max_loss_at_entry_usd, premium_paid_usd (for long options) and settled_at_expiry. Structure results stay research only and never go live.
+
 ## v0.8.0 - 2026-12-20
 
 Requires Qwyx with earnings maximums in screens, options research tools and options structure sweeps.

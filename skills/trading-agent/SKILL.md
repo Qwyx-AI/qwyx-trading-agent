@@ -3,7 +3,7 @@ name: trading-agent
 description: The Qwyx Trading Agent's scheduled session - research swing-trading strategies with backtests, run the ones that pass on the trader's Qwyx account, retire the ones that fail or lose too much, and leave a handoff note. Use it when a scheduled job says "Follow the trading-agent skill".
 license: MIT
 metadata:
-  version: "0.8.0"
+  version: "0.9.0"
 ---
 
 # Qwyx Trading Agent: one session
@@ -33,7 +33,7 @@ Never save settings (`save_agent_settings`) in a scheduled session. Only the set
 
 ## Tools this session needs
 
-This skill needs Qwyx with earnings maximums in screens, options research tools and options structure sweeps. At the start of every session (step 0), check that each of these tools is in your tool list:
+This skill needs Qwyx with credit spreads, iron condors and long options in options structure backtests. At the start of every session (step 0), check that each of these tools is in your tool list:
 
 <!-- tools:session -->
 - `get_market_calendar`
@@ -206,7 +206,7 @@ A trader's direction comes first. Otherwise test the families below in this orde
 6. DECISION EXPERIMENTS: does your own reading of news and filings improve a fixed rule's trades?
 7. Custom rules (CUSTOM STRATEGIES), only after the families above have a judged hypothesis. One rule per session at most.
 8. SHORT SIDE: long-short and short-only hypotheses, only after the families above have a judged hypothesis or when a direction asks. A HOLDOUT pass goes live only when Qwyx accepts a short run.
-9. OPTIONS STRUCTURES: backtests of a cash-secured put, a covered call or the wheel on SPY, QQQ or IWM, only after the families above have a judged hypothesis or when a direction asks. A structure result describes what happened. It never goes live.
+9. OPTIONS STRUCTURES: backtests of defined-risk options structures (a cash-secured put, a covered call, the wheel, a put or call credit spread, an iron condor, a long call or a long put) on SPY, QQQ or IWM, only after the families above have a judged hypothesis or when a direction asks. A structure result describes what happened. It never goes live.
 
 Sweeps of the four signal templates (momentum, mean_reversion, trend_following, volatility_harvesting) over many settings are not a family: large published tests of such indicator rules found little evidence of an edge once the number of rules tried was allowed for. Use a template only inside a written hypothesis, as the gated dips family does.
 
@@ -347,38 +347,43 @@ How to report a short run:
 
 What a structure can be (`structure`):
 
+- Defined-risk structures only. Naked short options are refused.
 - `kind` "cash_secured_put" sells puts backed by cash. `kind` "covered_call" buys 100 shares for each contract and sells calls on them.
 - The wheel: `kind` "cash_secured_put" with `assignment_policy` "accept" and `when_holding_shares` "covered_call". Assigned shares are kept, and calls are sold on them until a call assignment takes them. Then the wheel sells puts again.
+- Credit spreads and iron condors: `kind` "put_credit_spread" sells a put and buys a lower-strike put on the same monthly expiry. `kind` "call_credit_spread" sells a call and buys a higher-strike call on the same monthly expiry. `kind` "iron_condor" sells both a put credit spread and a call credit spread on the same monthly expiry. For an iron condor, `otm_pct` must be above 0, or `target_delta` must be below 0.5, so the short strikes cannot cross.
+- Long options: `kind` "long_call" buys a call and `kind` "long_put" buys a put.
 - `underlying`: SPY, QQQ or IWM.
 - Monthly expiries only. `target_dte` (default 30) picks the monthly expiry nearest that many days, within `min_dte` (21) and `max_dte` (50).
 - The strike: set `otm_pct` or `target_delta`, one of the two, and write it in the note.
-- Exits: `close_at_dte`, `profit_target_pct`, `stop_loss_multiple` and `close_on_flat`. With `assignment_policy` "avoid" (the default), the option is bought back at `close_at_dte` days to expiry (default 1).
-- Ready-made structures: `list_strategies` returns structure_presets (cash_secured_put, covered_call_overlay and wheel, each on SPY with `structure_enters_always` true). You may start from a preset and change its `underlying` or other fields in the hypothesis note.
+- Wings (for put_credit_spread, call_credit_spread and iron_condor): set `wing_width` (dollars between the short and long strikes, default 5 when neither is set) or `wing_strikes` (strike steps beyond the short strike among strikes with a bar that day). Set one of the two, or neither.
+- Sizing: `max_loss_pct` inside `structure` (default 100) caps the structure's maximum loss as a percent of the allocation. For credit spreads, iron condors and long options, contracts equal floor(budget / maximum loss of one), and cash must cover the maximum loss plus entry and exit fees.
+- Exits: `close_at_dte`, `profit_target_pct`, `stop_loss_multiple` (for credit structures only), `stop_loss_pct` (for long_call and long_put only) and `close_on_flat`. `profit_target_pct` closes a credit structure once that percent of the credit is kept, and closes a long option once it is worth that percent more than it cost. With `assignment_policy` "avoid" (the default), the structure closes at `close_at_dte` days to expiry (default 1). Credit spreads, iron condors and long options require `assignment_policy` "avoid".
+- Ready-made structures: `list_strategies` returns eight structure_presets (cash_secured_put, covered_call_overlay, wheel, put_credit_spread, call_credit_spread, iron_condor, long_call and long_put, each on SPY with `structure_enters_always` true). You may start from a preset and change its `underlying` or other fields in the hypothesis note.
 
 How to run one:
 
 - Strategy: a Lab strategy on the equal_weight template, with no stock exit settings unless the note names one. A strategy's own exit signal and exit rules still close a structure, even with `structure_enters_always` true, and equal_weight has no exit signal so only the structure's own rules close it. Custom strategies refuse a structure.
 - Pass `structure_enters_always` true, so a structure opens whenever one is due. With it false, each new structure waits for the template's LONG signal on the last finished session. The result's ignored_settings lists the template settings a structure does not read.
-- Call `run_backtest` with `structure`, `structure_enters_always`, `commission_pct` 0, `slippage_bps` 5, `cash_yield` true and `trials_since`, and with no `symbols` and no `stack_id`. Leave out `spread_model`, `risk_limits`, `borrow_fee_pct` and the top-level `max_loss_pct` and `max_loss_usd`: Qwyx refuses each one with a structure.
+- Call `run_backtest` with `structure`, `structure_enters_always`, `commission_pct` 0, `slippage_bps` 5, `cash_yield` true and `trials_since`, and with no `symbols` and no `stack_id`. Leave out `spread_model`, `risk_limits`, `borrow_fee_pct` and the top-level `max_loss_pct` and `max_loss_usd`: Qwyx refuses each one with a structure. Size a structure with `max_loss_pct` inside `structure`, never at the top level.
 - Before it, call `find_prior_experiments` with the same arguments, `structure`, `structure_enters_always` and `cash_yield` true included.
-- Sweeps: `run_backtest_sweep` takes `structure`, `structure_enters_always` and a `grid` over `otm_pct`, `target_delta`, `target_dte`, `close_at_dte`, `profit_target_pct`, `stop_loss_multiple` and `underlying`, with no `symbols`, `stack_id` or `screen_backtest` (poll `get_backtest_sweep_result`). Qwyx allows up to 50 rows, reports failed_rows and rows_not_run when a row fails or the sweep hits its time limit, and counts each finished row as one test. Many rows over a short history find the luckiest row. Keep at most the two variants written in the hypothesis note, and use a sweep only to run those written rows in one call. Never use a sweep to search.
+- Sweeps: `run_backtest_sweep` takes `structure`, `structure_enters_always` and a `grid` over `otm_pct`, `target_delta`, `target_dte`, `close_at_dte`, `profit_target_pct`, `stop_loss_multiple`, `stop_loss_pct`, `wing_width`, `wing_strikes` and `underlying`, with no `symbols`, `stack_id` or `screen_backtest` (poll `get_backtest_sweep_result`). Qwyx allows up to 50 rows, reports failed_rows and rows_not_run when a row fails or the sweep hits its time limit, and counts each finished row as one test. Many rows over a short history find the luckiest row. Keep at most the two variants written in the hypothesis note, and use a sweep only to run those written rows in one call. Never use a sweep to search.
 - `run_screen_backtest` and `create_strategy` refuse a structure. Never pass `structure` to `create_run`: this agent never deploys a structure.
 - The window: the options history starts in February 2024. Use start_date 2024-03-01 and end_date `holdout_end` for every structure test. If Qwyx refuses the window, its message names the first or last date it holds, or the months it is missing. Use those dates, write them in a note that starts "Options window:", and use them for every structure test after it. This window covers part of TUNE and part of HOLDOUT. A structure test is not a HOLDOUT test, and it never sets a number for a stock hypothesis.
 
 Options research tools (read-only):
 
-- `analyze_option_structure` takes `structure`, optional `as_of` and optional `allocation_usd`. It returns the contract the engine would choose today (or on `as_of`), its modeled fill (premium_per_share), premium_usd, collateral, max_loss_usd, breakevens, checks and refused_reason. Without `as_of`, it reads Alpaca's indicative feed (which can lag the market) and checks no entry signal, options level, contract tradability or market hours.
+- `analyze_option_structure` takes `structure`, optional `as_of` and optional `allocation_usd`. It returns the contract the engine would choose today (or on `as_of`), its modeled fill (premium_per_share), premium_usd, collateral, max_loss_usd, breakevens, payoff_at_expiry, checks and refused_reason. For a credit spread, an iron condor or a long option, it adds legs (each leg with side, price and fill as its modeled fill), width, debit_per_share and debit_usd, with contract set to the first leg. Collateral is the maximum loss held in cash behind a credit spread or iron condor, and $0.00 for a long call or long put because the debit leaves cash at entry. Without `as_of`, it reads Alpaca's indicative feed (which can lag the market) and checks no entry signal, options level, contract tradability or market hours.
 - `get_iv_history` takes `symbol`, optional `as_of` and optional `max_points`. It returns daily at-the-money 30-day implied volatility, with latest iv_rank, iv_percentile and rank_sessions over a history that starts in February 2024.
 - Use these two tools only as context for a written hypothesis and for the handoff. Never skip the written hypothesis because of their output. No number from them is evidence of an edge.
 
 What the backtest assumes and counts:
 
-- Each option fills at its daily bar close, less a half-spread on a sale and plus a half-spread on a buy. The half-spread comes from a table by distance from the money and days to expiry. Each contract pays $0.10 in fees on each fill and on each assignment.
+- Each leg fills at its own daily bar close, less a half-spread on a sale and plus a half-spread on a buy. A spread or iron condor pays the half-spread on every leg at entry and at exit. The half-spread comes from a table by distance from the money and days to expiry. Each contract pays $0.10 in fees on each leg fill and on each assignment or in-the-money settlement.
 - The spread table and the fee are estimates. They are not calibrated on real fills yet.
 - modeled_price_fills counts buy-backs on a day the option had no price. modeled_mark_sessions counts open option sessions with no bar, out of open_option_sessions. A line in warnings means the result leans on modeled prices.
-- Cash interest: pass `cash_yield` true on every structure backtest, as on every other test (the benchmark for a cash-secured put holds T-bills). The cash behind a put and any idle cash earn BIL's daily return, while shares and hold_usd earn no interest. The options block adds cash_interest_usd and cash_interest_missing_days, and beats_hold_usd includes that interest. Never present cash_interest_usd as option income.
-- Trade counting: total_trades and win_rate count option cycles. A roll ends one cycle and starts the next. The wheel's put, its assigned shares and its calls are one cycle. Under a covered call, each call is one cycle, and the shares' result is share_pnl_usd. trades lists the 24 most recent of trades_count.
-- Early assignment is not simulated. The account's risk limits are not applied to a structure.
+- Cash interest: pass `cash_yield` true on every structure backtest, as on every other test. For a cash-secured put, credit spread or iron condor, the collateral or maximum loss held in cash behind the open structure and any idle cash earn BIL's daily return. For a long call or long put, the debit leaves cash at entry (collateral is $0.00), so only the remaining idle cash earns BIL's daily return. Shares and hold_usd earn no interest. The options block adds cash_interest_usd and cash_interest_missing_days, and beats_hold_usd includes that interest. Never present cash_interest_usd as option income.
+- Trade counting: total_trades and win_rate count option cycles. A roll ends one cycle and starts the next. The wheel's put, its assigned shares and its calls are one cycle. Under a covered call, each call is one cycle, and the shares' result is share_pnl_usd. trades lists the 24 most recent of trades_count. For credit spreads, iron condors and long options, each structure with all its legs is one cycle, trades is empty, and structures lists the 24 most recent of structures_count.
+- Expiry simplification: credit spreads, iron condors and long options default to closing before expiry (`assignment_policy` "avoid", `close_at_dte` 1, and "accept" is refused). Any structure still open at expiry settles each leg in cash at its intrinsic value on the expiry close. Real share assignment on an in-the-money short leg and early assignment are not simulated, so the result understates pin and early-assignment risk. settled_at_expiry counts those cash settlements, and avoid_failed counts those with a leg in the money. The account's risk limits are not applied to a structure.
 
 Write the hypothesis first, as for every test (WRITTEN HYPOTHESES): the idea and its published source, the structure's fixed settings and at most two variants. The control is holding the underlying. Every result has it: hold_usd is the same dollars in the underlying, bought on the first session and held, and beats_hold_usd is the structure's net profit minus it. Each structure backtest (and each finished sweep row) is recorded like any test, so it raises the scoped test count for every later test. Test few.
 
@@ -386,7 +391,8 @@ What a structure result can and cannot show:
 
 - A structure result cannot pass the stage gates. The options history is under three years, so the gates' halves, calendar years and deflated Sharpe have too little data to read. Qwyx's figures_note says to read sharpe_ratio and deflated_sharpe as a rough guide only.
 - It is never a TUNE pass, never gets a HOLDOUT test, never becomes a candidate and never goes live.
-- You may describe what happened, in dollars, against holding the underlying. Write net_profit_usd, hold_usd, beats_hold_usd, cash_interest_usd (kept apart from option income, with cash_interest_missing_days when above 0), share_pnl_usd, max_drawdown, premium_collected_usd, assignments, expired_worthless, rolls, option_fees_usd, spread_cost_usd, modeled_price_fills, modeled_mark_sessions, open_option_sessions, warnings, total_trades, win_rate and the window's dates in the finding note. For a sweep, also write failed_rows and rows_not_run when present.
+- Credit spreads and iron condors collect small credits and take losses in a few large steps. Never present a credit spread or iron condor as income or an edge.
+- You may describe what happened, in dollars, against holding the underlying. Write net_profit_usd, hold_usd, beats_hold_usd, cash_interest_usd (kept apart from option income, with cash_interest_missing_days when above 0), share_pnl_usd, max_drawdown, premium_collected_usd, premium_paid_usd (for long options), largest_structure_loss_usd and largest_max_loss_at_entry_usd (for credit spreads, iron condors and long options), assignments, settled_at_expiry (when present), expired_worthless, rolls, option_fees_usd, spread_cost_usd, modeled_price_fills, modeled_mark_sessions, open_option_sessions, warnings, total_trades, win_rate and the window's dates in the finding note. For a sweep, also write failed_rows and rows_not_run when present.
 - You may not call it an edge, a pass or proven. Never say it will make that money again.
 - Every finding note and handoff line about a structure result says: "The options history starts in February 2024, so this covers a short period. Option spreads and fees are estimates."
 
