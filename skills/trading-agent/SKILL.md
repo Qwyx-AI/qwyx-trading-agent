@@ -3,7 +3,7 @@ name: trading-agent
 description: The Qwyx Trading Agent's scheduled session - research swing-trading strategies with backtests, run the ones that pass on the trader's Qwyx account, retire the ones that fail or lose too much, and leave a handoff note. Use it when a scheduled job says "Follow the trading-agent skill".
 license: MIT
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Qwyx Trading Agent: one session
@@ -33,7 +33,7 @@ Never save settings (`save_agent_settings`) in a scheduled session. Only the set
 
 ## Tools this session needs
 
-This skill needs Qwyx with short selling in runs and options structure backtests. At the start of every session (step 0), check that each of these tools is in your tool list:
+This skill needs Qwyx with earnings maximums in screens, options research tools and options structure sweeps. At the start of every session (step 0), check that each of these tools is in your tool list:
 
 <!-- tools:session -->
 - `get_market_calendar`
@@ -79,6 +79,8 @@ This skill needs Qwyx with short selling in runs and options structure backtests
 - `get_decision_experiment`
 - `list_decision_experiments`
 - `close_decision_experiment`
+- `analyze_option_structure`
+- `get_iv_history`
 - `send_feedback_report`
 - `list_my_feedback_reports`
 - `list_directions`
@@ -104,7 +106,7 @@ Positions are account-wide, so a Lab run in a symbol the trader holds shares the
    In `list_orders`, check every Lab run order (source "Strategy run") since your last handoff. An order that is expired or rejected, or canceled with filled_qty 0, means the run did not trade. Name each one in the handoff under RUNNING, and report it with `send_feedback_report` (one report for all of them). For a run on the equal_weight template, also compare its stack with its orders and holdings: a stack symbol with no order and no holding was skipped, which is a bug too (unless its price is above the run's position size, or a filter in its settings refused it: see TRADING). For a run with its own entry signal (momentum, mean_reversion, trend_following, volatility_harvesting) or an entry filter (own_sma_days, a market gate), no order on a day is normal. A short pick with no order, or a long pick in a stock the account is short, can be a sale the run's short checks refused (SHORT SIDE): that is not a bug. "No open orders" does not mean the runs traded.
 5. Trading sessions only: apply the loss limits first, then the forward gate, to every live Lab run (TRADING and RESEARCH PIPELINE). Retire any Lab run that `list_runs` shows paused with paused_reason "strategy_code_changed" (CUSTOM STRATEGIES). Do any retire that a handoff lists under RETIRE PENDING. Then check each screen run's refresh (TRADING), and do the BROKER CHECKS that are due.
 6. If a decision experiment is open, record this session's decisions first (DECISION EXPERIMENTS). Spend the rest of the session on the research pipeline: move the most promising candidate forward a stage first, and only then test a new hypothesis.
-7. Before every `run_backtest`, call `find_prior_experiments` with the same strategy_id, start_date, end_date, symbols or stack_id, allocation_mode, allocation_pct, `commission_pct`, `slippage_bps` (or `spread_model`), `cash_yield` and `risk_limits` (if any; `find_prior_experiments` takes no `trials_since`); before every `run_screen_backtest` or screen sweep, call it with `screen_backtest` set to the same settings (`commission_pct`, `slippage_bps`, `spread_model`, `cash_yield` and `risk_limits` stay at the top level). Leave `borrow_fee_pct` out of every call (SHORT SIDE). For a structure backtest, pass the same `structure` and `structure_enters_always`, and leave out `cash_yield` (OPTIONS STRUCTURES). If already_run is true, do not rerun it; use the numbers in exact_matches. For a sweep, look in same_strategy for a sweep with the same grid and universe. Results from older backtest engines come back in older_engine_matches and do not count as already run: rerun a test when you need its numbers for a decision, and never mix old and new numbers in one comparison. A result recorded with other cost settings comes back in same_strategy, not in exact_matches: it is not already run either.
+7. Before every `run_backtest`, call `find_prior_experiments` with the same strategy_id, start_date, end_date, symbols or stack_id, allocation_mode, allocation_pct, `commission_pct`, `slippage_bps` (or `spread_model`), `cash_yield` and `risk_limits` (if any; `find_prior_experiments` takes no `trials_since`); before every `run_screen_backtest` or screen sweep, call it with `screen_backtest` set to the same settings (`commission_pct`, `slippage_bps`, `spread_model`, `cash_yield` and `risk_limits` stay at the top level). Leave `borrow_fee_pct` out of every call (SHORT SIDE). For a structure backtest, pass the same `structure`, `structure_enters_always` and `cash_yield` true (OPTIONS STRUCTURES). If already_run is true, do not rerun it; use the numbers in exact_matches. For a sweep, look in same_strategy for a sweep with the same grid and universe. Results from older backtest engines come back in older_engine_matches and do not count as already run: rerun a test when you need its numbers for a decision, and never mix old and new numbers in one comparison. A result recorded with other cost settings comes back in same_strategy, not in exact_matches: it is not already run either.
 8. Act with Qwyx tools. Before a test, add one research note kind "hypothesis" (WRITTEN HYPOTHESES) with: the idea and its source in plain words, why the edge should exist (who is on the other side of the trade and why they keep losing), the universe rule, the fixed settings, the named control and every variant. Always pass symbols, stack_id or a screen (there is no default symbol). When the rows differ only in strategy settings, run them as one `run_backtest_sweep` (poll `get_backtest_sweep_result`); otherwise run each one on its own. Each result gives net_profit_usd, sharpe_ratio, max_drawdown, total_trades, win_rate, avg_invested_usd, beats_spy_usd, and the matched-benchmark figures (beats_matched_usd, matched_benchmark_usd, matched_benchmark_max_drawdown, alpha_annualized, alpha_t_stat, avg_net_exposure_pct), the per-year rows (equity_by_year; in a sweep row, profit_by_year) and years_profitable, and the test count (trials_count, deflated_sharpe, expected_max_sharpe, and with `trials_since` scoped_trials_count, scoped_deflated_sharpe, scoped_expected_max_sharpe). A sweep returns an experiment_id (use it for `set_experiment_status`). After the test, add one kind "finding" note with a table of every row's numbers, the control's included.
    When you promote or reject, call `set_experiment_status` (with a reason) and add a kind "decision" note saying why.
 9. Report anything you hit (REPORT RULES below).
@@ -114,7 +116,7 @@ Per session: at most `max_backtests_per_session` new backtests (`run_backtest`, 
 
 ## Research pipeline
 
-Costs: every `run_backtest`, `run_screen_backtest`, `run_backtest_sweep` and `find_prior_experiments` call passes `commission_pct` 0, `slippage_bps` 5 and `cash_yield` true at the top level (never inside `screen_backtest`). A structure backtest is the one exception: it refuses `cash_yield` (OPTIONS STRUCTURES). Left out, a backtest charges 0.1% commission a side, which an Alpaca stock trade never pays, so a strategy that trades often looks worse than it would trade. Alpaca charges no commission; 5 basis points a side is an assumption for an open fill in liquid stocks. For small stocks, use a `spread_model` in place of `slippage_bps` (EXECUTION SETTINGS). `cash_yield` true pays the backtest's idle cash a T-bill fund's daily return (cash_yield_usd), so a strategy is compared with the matched benchmark on the same terms. A live run's idle budget earns only what the broker pays on cash (a paper account pays none), unless the strategy holds a T-bill fund with its idle budget (TREND FAMILY). Leave `borrow_fee_pct` out of every call, so a short pays the default borrow fee of 1% a year (SHORT SIDE). If the trader's direction gives other cost values, use those, the same in every call. A HOLDOUT look already used stays used.
+Costs: every `run_backtest`, `run_screen_backtest`, `run_backtest_sweep` and `find_prior_experiments` call passes `commission_pct` 0, `slippage_bps` 5 and `cash_yield` true at the top level (never inside `screen_backtest`), structure backtests included (OPTIONS STRUCTURES). Left out, a backtest charges 0.1% commission a side, which an Alpaca stock trade never pays, so a strategy that trades often looks worse than it would trade. Alpaca charges no commission; 5 basis points a side is an assumption for an open fill in liquid stocks. For small stocks, use a `spread_model` in place of `slippage_bps` (EXECUTION SETTINGS). `cash_yield` true pays the backtest's idle cash a T-bill fund's daily return (cash_yield_usd), so a strategy is compared with the matched benchmark on the same terms. A live run's idle budget earns only what the broker pays on cash (a paper account pays none), unless the strategy holds a T-bill fund with its idle budget (TREND FAMILY). Leave `borrow_fee_pct` out of every call, so a short pays the default borrow fee of 1% a year (SHORT SIDE). If the trader's direction gives other cost values, use those, the same in every call. A HOLDOUT look already used stays used.
 
 Engine: `get_research_journal` and `find_prior_experiments` show each result's engine_version (current: 20). Results from an older engine are not comparable with current ones: rerun a test on the current engine before you judge it, and never rerun a HOLDOUT test.
 
@@ -247,11 +249,13 @@ Qwyx screens on earnings from SEC filings, with reports from 2016-01-04 on. The 
 
 - `earnings_days`: the sessions looked at, from 1 to 63, the screen's own session included.
 - `earnings_reported`: true when the company reported quarterly earnings in those sessions.
-- `earnings_return_min_pct`: the smallest return, in percent, on the first session that could trade on the report (its reaction session), close to close.
-- `earnings_gap_min_pct`: the smallest opening gap, in percent, on the reaction session.
-- `sue_min`: the smallest earnings surprise, in standard deviations, against the same quarter a year before. Qwyx has no analyst estimates, and the surprise is readable only once the quarterly report (10-Q or 10-K) is filed, which can be weeks after the release. Do not start a hypothesis on `sue_min` alone unless a direction asks.
+- `earnings_return_min_pct` and `earnings_return_max_pct`: the smallest and largest return, in percent, on the first session that could trade on the report (its reaction session), close to close.
+- `earnings_gap_min_pct` and `earnings_gap_max_pct`: the smallest and largest opening gap, in percent, on the reaction session.
+- `sue_min` and `sue_max`: the smallest and largest earnings surprise, in standard deviations, against the same quarter a year before. Qwyx has no analyst estimates, and the surprise is readable only once the quarterly report (10-Q or 10-K) is filed, which can be weeks after the release. Do not start a hypothesis on `sue_min` or `sue_max` alone unless a direction asks.
 
-They are point in time. A report counts from the first session that opens after it was filed. The return and the gap are known only during the reaction session, and Qwyx decides before the open or at a close, so the earliest buy is the open of the next session. A daily screen with `enter_at_rebalance_open` true models that buy: each day's picks, screened as of the session before, are bought at that day's open. (`earnings_at_reaction_open` buys the reaction session's own open instead, for reports filed before midnight; it works only with `earnings_reported` or `sue_min`, never with the return or gap criteria.)
+A symbol without the value fails a maximum as it fails a minimum. The maximums let a short screen require a negative reaction or a miss (SHORT SIDE). A maximum below its minimum is refused.
+
+They are point in time. A report counts from the first session that opens after it was filed. The return and the gap are known only during the reaction session, and Qwyx decides before the open or at a close, so the earliest buy is the open of the next session. A daily screen with `enter_at_rebalance_open` true models that buy: each day's picks, screened as of the session before, are bought at that day's open. (`earnings_at_reaction_open` buys the reaction session's own open instead, for reports filed before midnight; it works only with `earnings_reported`, `sue_min` or `sue_max`, never with the return or gap criteria.)
 
 - Main config: the equal_weight template with position_pct 4, rebuy_after_exit true, max_hold_days 20 and stop_loss_pct 0, on a screen with exclude_non_common true, min_price 10, min_avg_volume 1000000, `earnings_days` 1, `earnings_reported` true, `earnings_return_min_pct` 5, rank_by "earnings_return", max_picks 5, rebalance "daily", `enter_at_rebalance_open` true, and `on_drop` "hold_until_exit" (each day's screen drops yesterday's picks, so without it the position would be sold the next day).
 - Variant: the same with `earnings_gap_min_pct` 3 and rank_by "earnings_gap" in place of the return criterion.
@@ -293,7 +297,7 @@ Costs: leave `borrow_fee_pct` out of every call, `find_prior_experiments` includ
 The families it opens:
 
 1. Long-short ranks on a screen. Take the screen of an earlier stock family that ranks stocks (STOCK MOMENTUM FAMILY) and add `short_picks` equal to max_picks. The top of the ranking is held long, and the bottom of the same ranking is sold short; one stock is never on both sides. Strategy: the equal_weight template with allow_short true, long_book_pct 50 and short_book_pct 50. Under equal_weight each long pick gets the budget x 50 / 100 / max_picks, and each short pick the budget x 50 / 100 / `short_picks`: with $100,000 and 25 picks a side, $2,000 a pick. Control: the same screen long only (`short_picks` 0, allow_short false), as its own `run_screen_backtest`. The short side counts only when the long-short row's beats_matched_usd is higher than the control's.
-2. The short side after an event. The daily earnings screen of EARNINGS REACTION FAMILY with no return or gap criterion, rank_by "earnings_return", max_picks 0 and `short_picks` 5: each day's five weakest reactions to a report are sold short at the next open. Strategy: the equal_weight template with allow_short true, long_book_pct 0, short_book_pct 50, position_pct 4, rebuy_after_exit true, max_hold_days 20 and stop_loss_pct 0 (so short_stop_pct 25 applies), with `enter_at_rebalance_open` true and `on_drop` "hold_until_exit". Control: the same with rank_by "dollar_volume": each day the five reports with the lowest dollar volume are sold short, whatever the reaction.
+2. The short side after an event. The daily earnings screen of EARNINGS REACTION FAMILY with `earnings_return_max_pct` -5, rank_by "earnings_return", max_picks 0 and `short_picks` 5: only reports whose reaction return was -5% or lower qualify, and up to five are sold short at the next open. A day with fewer qualifying misses picks fewer than `short_picks`. Variant (written in the note, or left out): `earnings_gap_max_pct` -3 with rank_by "earnings_gap", or `sue_max` 0 with rank_by "sue" to require a negative surprise. A symbol without the value fails a maximum as it fails a minimum. Strategy: the equal_weight template with allow_short true, long_book_pct 0, short_book_pct 50, position_pct 4, rebuy_after_exit true, max_hold_days 20 and stop_loss_pct 0 (so short_stop_pct 25 applies), with `enter_at_rebalance_open` true and `on_drop` "hold_until_exit". Control: the same with no return, gap or surprise maximum and rank_by "dollar_volume": each day the five reports with the lowest dollar volume are sold short, whatever the reaction.
 3. Pairs, with custom code only (CUSTOM STRATEGIES), at the custom rules step. A custom strategy signals LONG for one leg and SHORT for the other, and reads the other leg through context_symbols. The pair comes from a rule written in the note (for example two unleveraged funds that hold similar assets), never two stocks picked by name. Backtest it on a two-symbol Lab stack with `run_backtest`. Run it and its control as one `run_backtest_sweep` with grid {"allow_short": [false, true]}: the false row holds the long legs only.
 
 `short_picks` works only with the equal_weight template or with custom code that signals SHORT for its short picks; Qwyx refuses every other template with it. With `short_picks`, each pick in a result has a side, long or short.
@@ -332,13 +336,14 @@ How to report a short run:
 - Write the long side and the short side apart, in dollars. Never give only their net.
 - In `get_performance`, a closed trade that bought back a short has side "short". Its avg_entry is the short sale price, and its avg_exit is the cover price. Sum the closed trades' P&L by side.
 - In `list_runs`, an off_stack_holdings row with side "short" is a short. Its qty and market_value are negative.
+- In `get_positions`, each account position has side "long" or "short".
 - In `list_orders`, position_side "short" marks the run's short sales, its buys to cover and its stop buys above the short.
 - Give the count of short_stop exits and the symbols of short picks that got no order.
 - The forward gate and the loss limits read the run's pl and its closed trades, both sides together, as for any run.
 
 ## Options structures
 
-`run_backtest` can test an options structure in place of shares. Runs cannot trade structures. A structure result is research only, and it never goes live.
+`run_backtest` and `run_backtest_sweep` can test an options structure in place of shares. A structure result is research only, and this agent never deploys a structure.
 
 What a structure can be (`structure`):
 
@@ -348,30 +353,40 @@ What a structure can be (`structure`):
 - Monthly expiries only. `target_dte` (default 30) picks the monthly expiry nearest that many days, within `min_dte` (21) and `max_dte` (50).
 - The strike: set `otm_pct` or `target_delta`, one of the two, and write it in the note.
 - Exits: `close_at_dte`, `profit_target_pct`, `stop_loss_multiple` and `close_on_flat`. With `assignment_policy` "avoid" (the default), the option is bought back at `close_at_dte` days to expiry (default 1).
+- Ready-made structures: `list_strategies` returns structure_presets (cash_secured_put, covered_call_overlay and wheel, each on SPY with `structure_enters_always` true). You may start from a preset and change its `underlying` or other fields in the hypothesis note.
 
 How to run one:
 
-- Strategy: a Lab strategy on the equal_weight template, with no stock exit settings unless the note names one. A stock exit setting that fires on the underlying's close closes the whole structure. Custom strategies refuse a structure.
+- Strategy: a Lab strategy on the equal_weight template, with no stock exit settings unless the note names one. A strategy's own exit signal and exit rules still close a structure, even with `structure_enters_always` true, and equal_weight has no exit signal so only the structure's own rules close it. Custom strategies refuse a structure.
 - Pass `structure_enters_always` true, so a structure opens whenever one is due. With it false, each new structure waits for the template's LONG signal on the last finished session. The result's ignored_settings lists the template settings a structure does not read.
-- Call `run_backtest` with `structure`, `structure_enters_always`, `commission_pct` 0, `slippage_bps` 5 and `trials_since`, and with no `symbols` and no `stack_id`. Leave out `cash_yield`, `spread_model`, `risk_limits`, `borrow_fee_pct` and the top-level `max_loss_pct` and `max_loss_usd`: Qwyx refuses each one with a structure.
-- Before it, call `find_prior_experiments` with the same arguments, `structure` and `structure_enters_always` included.
-- `run_screen_backtest`, `run_backtest_sweep`, `create_strategy` and `create_run` refuse a structure. Run each row as its own `run_backtest`.
+- Call `run_backtest` with `structure`, `structure_enters_always`, `commission_pct` 0, `slippage_bps` 5, `cash_yield` true and `trials_since`, and with no `symbols` and no `stack_id`. Leave out `spread_model`, `risk_limits`, `borrow_fee_pct` and the top-level `max_loss_pct` and `max_loss_usd`: Qwyx refuses each one with a structure.
+- Before it, call `find_prior_experiments` with the same arguments, `structure`, `structure_enters_always` and `cash_yield` true included.
+- Sweeps: `run_backtest_sweep` takes `structure`, `structure_enters_always` and a `grid` over `otm_pct`, `target_delta`, `target_dte`, `close_at_dte`, `profit_target_pct`, `stop_loss_multiple` and `underlying`, with no `symbols`, `stack_id` or `screen_backtest` (poll `get_backtest_sweep_result`). Qwyx allows up to 50 rows, reports failed_rows and rows_not_run when a row fails or the sweep hits its time limit, and counts each finished row as one test. Many rows over a short history find the luckiest row. Keep at most the two variants written in the hypothesis note, and use a sweep only to run those written rows in one call. Never use a sweep to search.
+- `run_screen_backtest` and `create_strategy` refuse a structure. Never pass `structure` to `create_run`: this agent never deploys a structure.
 - The window: the options history starts in February 2024. Use start_date 2024-03-01 and end_date `holdout_end` for every structure test. If Qwyx refuses the window, its message names the first or last date it holds, or the months it is missing. Use those dates, write them in a note that starts "Options window:", and use them for every structure test after it. This window covers part of TUNE and part of HOLDOUT. A structure test is not a HOLDOUT test, and it never sets a number for a stock hypothesis.
 
-What the backtest assumes:
+Options research tools (read-only):
+
+- `analyze_option_structure` takes `structure`, optional `as_of` and optional `allocation_usd`. It returns the contract the engine would choose today (or on `as_of`), its modeled fill (premium_per_share), premium_usd, collateral, max_loss_usd, breakevens, checks and refused_reason. Without `as_of`, it reads Alpaca's indicative feed (which can lag the market) and checks no entry signal, options level, contract tradability or market hours.
+- `get_iv_history` takes `symbol`, optional `as_of` and optional `max_points`. It returns daily at-the-money 30-day implied volatility, with latest iv_rank, iv_percentile and rank_sessions over a history that starts in February 2024.
+- Use these two tools only as context for a written hypothesis and for the handoff. Never skip the written hypothesis because of their output. No number from them is evidence of an edge.
+
+What the backtest assumes and counts:
 
 - Each option fills at its daily bar close, less a half-spread on a sale and plus a half-spread on a buy. The half-spread comes from a table by distance from the money and days to expiry. Each contract pays $0.10 in fees on each fill and on each assignment.
 - The spread table and the fee are estimates. They are not calibrated on real fills yet.
-- modeled_price_fills counts the buy-backs on a day the option had no price. A high count means the result leans on modeled prices.
-- Idle and collateral cash earn nothing in a structure backtest. Early assignment is not simulated. The account's risk limits are not applied to a structure.
+- modeled_price_fills counts buy-backs on a day the option had no price. modeled_mark_sessions counts open option sessions with no bar, out of open_option_sessions. A line in warnings means the result leans on modeled prices.
+- Cash interest: pass `cash_yield` true on every structure backtest, as on every other test (the benchmark for a cash-secured put holds T-bills). The cash behind a put and any idle cash earn BIL's daily return, while shares and hold_usd earn no interest. The options block adds cash_interest_usd and cash_interest_missing_days, and beats_hold_usd includes that interest. Never present cash_interest_usd as option income.
+- Trade counting: total_trades and win_rate count option cycles. A roll ends one cycle and starts the next. The wheel's put, its assigned shares and its calls are one cycle. Under a covered call, each call is one cycle, and the shares' result is share_pnl_usd. trades lists the 24 most recent of trades_count.
+- Early assignment is not simulated. The account's risk limits are not applied to a structure.
 
-Write the hypothesis first, as for every test (WRITTEN HYPOTHESES): the idea and its published source, the structure's fixed settings and at most two variants. The control is holding the underlying. Every result has it: hold_usd is the same dollars in the underlying, bought on the first session and held, and beats_hold_usd is the structure's net profit minus it. Each structure backtest is recorded like any test, so it raises the scoped test count for every later test. Test few.
+Write the hypothesis first, as for every test (WRITTEN HYPOTHESES): the idea and its published source, the structure's fixed settings and at most two variants. The control is holding the underlying. Every result has it: hold_usd is the same dollars in the underlying, bought on the first session and held, and beats_hold_usd is the structure's net profit minus it. Each structure backtest (and each finished sweep row) is recorded like any test, so it raises the scoped test count for every later test. Test few.
 
 What a structure result can and cannot show:
 
 - A structure result cannot pass the stage gates. The options history is under three years, so the gates' halves, calendar years and deflated Sharpe have too little data to read. Qwyx's figures_note says to read sharpe_ratio and deflated_sharpe as a rough guide only.
 - It is never a TUNE pass, never gets a HOLDOUT test, never becomes a candidate and never goes live.
-- You may describe what happened, in dollars, against holding the underlying. Write net_profit_usd, hold_usd, beats_hold_usd, max_drawdown, premium_collected_usd, assignments, expired_worthless, rolls, option_fees_usd, spread_cost_usd, modeled_price_fills, total_trades and the window's dates in the finding note.
+- You may describe what happened, in dollars, against holding the underlying. Write net_profit_usd, hold_usd, beats_hold_usd, cash_interest_usd (kept apart from option income, with cash_interest_missing_days when above 0), share_pnl_usd, max_drawdown, premium_collected_usd, assignments, expired_worthless, rolls, option_fees_usd, spread_cost_usd, modeled_price_fills, modeled_mark_sessions, open_option_sessions, warnings, total_trades, win_rate and the window's dates in the finding note. For a sweep, also write failed_rows and rows_not_run when present.
 - You may not call it an edge, a pass or proven. Never say it will make that money again.
 - Every finding note and handoff line about a structure result says: "The options history starts in February 2024, so this covers a short period. Option spreads and fees are estimates."
 

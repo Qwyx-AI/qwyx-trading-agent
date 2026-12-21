@@ -1,6 +1,6 @@
 {
   "name": "qwyx-trading-agent",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "An AI agent that researches, backtests and trades swing strategies on Qwyx, on a schedule.",
   "author": {
     "name": "Qwyx",
