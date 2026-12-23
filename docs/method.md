@@ -87,6 +87,12 @@ The limits, plainly: a model must not be tested on dates before its own training
 
 When news tests are on, the agent checks whether a news filter makes a working screen better. It takes the screen of a version that passed HOLDOUT (or, until one has, the best TUNE pass still in play), and backtests it with and without news criteria written in advance: recent headlines, their sentiment, and no bearish news. Qwyx's news history starts in mid-2021, so this test uses its own window, from June 2021 to the end of TUNE (by default **2021 to 2024**). The news version passes when it meets the TUNE bar above on that window and made more above the matched mix than the version without news. Then it gets one HOLDOUT test like any other, and a forward test if it passes.
 
+## Your own theses: small runs with no backtest
+
+You may have a written reason to own a few stocks now, such as a new contract or a product launch. A backtest cannot judge a single event. Give the agent a direction to trade your theses, and it puts each new stack that has a thesis on the account as one small run, half your usual run size unless you give an amount. It asks for a dated event and for one fact that would prove the thesis wrong, and it leaves out a stock that has already risen more than 15% since the event. Each run sells a stock that closes 15% below its highest close, or after 60 sessions, and stops at a loss of 10% of its budget. Without your direction, the agent starts no such run.
+
+These runs are not backtested. The agent keeps score of all of them, losers included, and says nothing about whether your theses work before 20 runs have ended.
+
 ## Loss limits
 
 - **Per run:** each Lab run is created with a 10% loss limit that Qwyx holds on its server: at -10% of its budget, Qwyx sells the run's own shares and stops it. The agent checks it too, and retires any Lab run that is down 10% of its budget.
