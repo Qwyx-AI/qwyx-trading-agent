@@ -1,6 +1,6 @@
 # How the agent tells an edge from luck
 
-An idea can look good on past prices by luck, and the more versions of an idea you try, the better the best one looks by luck alone. So the agent tests a few ideas written down in advance, judges each against a fair yardstick, and counts every test it runs. An idea moves on only when it passes the step before. Most ideas fail. When none passes, the agent runs nothing and says so: it never starts a run to look busy.
+An idea can look good on past prices by luck, and the more versions of an idea you try, the better the best one looks by luck alone. So the agent tests a few ideas written down in advance, judges each against a fair yardstick, and counts every test it runs. An idea moves on only when it passes the step before. Most ideas fail. When none passes, the agent runs nothing and says so: it never starts a run to look busy. The one exception is a run that you ask for in a direction, such as [your own theses](#your-own-theses-small-runs-with-no-backtest).
 
 ## The yardstick: a matched mix of the market and cash
 
@@ -89,7 +89,7 @@ When news tests are on, the agent checks whether a news filter makes a working s
 
 ## Your own theses: small runs with no backtest
 
-You may have a written reason to own a few stocks now, such as a new contract or a product launch. A backtest cannot judge a single event. Give the agent a direction to trade your theses, and it puts each new stack that has a thesis on the account as one small run, half your usual run size unless you give an amount. It asks for a dated event and for one fact that would prove the thesis wrong, and it leaves out a stock that has already risen more than 15% since the event. Each run sells a stock that closes 15% below its highest close, or after 60 sessions, and stops at a loss of 10% of its budget. Without your direction, the agent starts no such run.
+You may have a written reason to own a few stocks now, such as a new contract or a product launch. A backtest cannot judge a single event. Give the agent a direction to trade your theses, and it puts each stack with a thesis that you make from then on into one small run, half your usual run size unless you give an amount, with at most 5 such runs at once. On the Free plan it needs your one run slot to be free. It copies your stack and never changes it. It trades a thesis only when there is a dated event behind it, writes down one fact that would prove the thesis wrong, and retires the run if that happens. It leaves out a stock that has already risen more than 15% since the event. Each run sells a stock that closes 15% below its highest close, or after 60 sessions, and stops at a loss of 10% of its budget. Without your direction, the agent starts no such run.
 
 These runs are not backtested. The agent keeps score of all of them, losers included, and says nothing about whether your theses work before 20 runs have ended.
 

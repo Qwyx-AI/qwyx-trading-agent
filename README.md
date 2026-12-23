@@ -33,7 +33,7 @@ A prompt alone cannot stop an agent from overfitting, repeating failed tests, or
 
 ## How strategies earn a live run
 
-Backtests are easy to fool, and the more versions you try, the better the best one looks by luck. So the agent tests a few hypotheses written down in advance, each with published settings and a control, and every idea has to clear three gates in order. All underlying metrics stay logged in Qwyx:
+Backtests are easy to fool, and the more versions you try, the better the best one looks by luck. So the agent tests a few hypotheses written down in advance, each with published settings and a control, and every idea has to clear three gates in order. Only a run you ask for in a direction, such as [your own thesis](docs/method.md#your-own-theses-small-runs-with-no-backtest), skips them. All underlying metrics stay logged in Qwyx:
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': {'clusterBkg': '#0E0F12', 'clusterBorder': '#3A3527', 'titleColor': '#C8B87A', 'lineColor': '#C8B87A', 'textColor': '#E0D3A0', 'edgeLabelBackground': '#1A1C21', 'fontFamily': 'Helvetica Neue, Arial'}}}%%
