@@ -26,7 +26,7 @@ Then paste the setup line, as in step 2 of the [README](../README.md#set-up-in-t
 Gemini CLI has no scheduler of its own. Run it without its chat window with `gemini -p` from your computer's scheduler. For example, with cron on a Mac or Linux computer that is on at those times (times are your computer's time zone):
 
 ```
-0 8,12,14 * * 1-5 gemini -p "Follow the trading-agent skill at https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.9.0/skills/trading-agent/SKILL.md."
+0 8,12,14 * * 1-5 gemini -p "Follow the trading-agent skill at https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.10.0/skills/trading-agent/SKILL.md."
 ```
 
 Without a scheduler, the agent runs only when you start it with that prompt.

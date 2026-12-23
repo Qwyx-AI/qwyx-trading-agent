@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.10.0 - 2026-12-23
+
+Needs no newer Qwyx than v0.9.0.
+
+- Thesis runs. When a trader's direction asks for it, the agent turns a stack with a written thesis into one small run with no backtest: half of `run_usd` unless the direction gives an amount, at most 5 live, a 15% trailing stop, a 60-session limit and `max_loss_pct` 10. Each thesis needs a dated event and one fact that would prove it wrong. The agent copies the trader's stack and never changes it, runs each thesis once, and keeps score of every run, losers included. Without a direction it starts none.
+
 ## v0.9.0 - 2026-12-21
 
 Requires Qwyx with credit spreads, iron condors and long options in options structure backtests.

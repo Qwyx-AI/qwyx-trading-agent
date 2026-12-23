@@ -33,7 +33,7 @@ A prompt alone cannot stop an agent from overfitting, repeating failed tests, or
 
 ## How strategies earn a live run
 
-Backtests are easy to fool, and the more versions you try, the better the best one looks by luck. So the agent tests a few hypotheses written down in advance, each with published settings and a control, and every idea has to clear three gates in order. All underlying metrics stay logged in Qwyx:
+Backtests are easy to fool, and the more versions you try, the better the best one looks by luck. So the agent tests a few hypotheses written down in advance, each with published settings and a control, and every idea has to clear three gates in order. Only a run you ask for in a direction, such as [your own thesis](docs/method.md#your-own-theses-small-runs-with-no-backtest), skips them. All underlying metrics stay logged in Qwyx:
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': {'clusterBkg': '#0E0F12', 'clusterBorder': '#3A3527', 'titleColor': '#C8B87A', 'lineColor': '#C8B87A', 'textColor': '#E0D3A0', 'edgeLabelBackground': '#1A1C21', 'fontFamily': 'Helvetica Neue, Arial'}}}%%
@@ -91,7 +91,7 @@ Requires a Qwyx account ([join the waitlist](https://qwyx.ai/?utm_source=github&
 Requires Qwyx with credit spreads, iron condors and long options in options structure backtests. Each session checks that your Qwyx connection has every tool the agent needs, and stops if one is missing. See the [changelog](CHANGELOG.md).
 
 1. **Connect your client to Qwyx:** Follow the setup guide for [Claude Code](docs/setup-claude-code.md), [Codex](docs/setup-codex.md), [Cursor](docs/setup-cursor.md), [Gemini CLI](docs/setup-gemini-cli.md), or [Grok Bot](docs/setup-grok-bot.md).
-2. **Paste the setup prompt:** In Qwyx, open **Agent**, find **Run on a schedule** on the Connection tab, click **Copy line**, and paste it into your client. The prompt reads: Set up the [**Qwyx Trading Agent**](https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.9.0/skills/bootstrap/SKILL.md).
+2. **Paste the setup prompt:** In Qwyx, open **Agent**, find **Run on a schedule** on the Connection tab, click **Copy line**, and paste it into your client. The prompt reads: Set up the [**Qwyx Trading Agent**](https://github.com/Qwyx-AI/qwyx-trading-agent/blob/v0.10.0/skills/bootstrap/SKILL.md).
 3. **Set your limits:** Answer a few quick questions (such as dollar allocation per run and schedule). The agent saves your preferences in Qwyx, schedules itself, and tells you when the first research session starts.
 
 ## Steering and control
